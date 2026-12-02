@@ -80,6 +80,7 @@ jobs:
         run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
 
       - name: Build and push backend image
+        id: build
         uses: docker/build-push-action@v7
         with:
           context: ./backend
@@ -87,6 +88,23 @@ jobs:
           tags: |
             ${{ env.BACKEND_IMAGE }}:${{ steps.version.outputs.VERSION }}
             ${{ env.BACKEND_IMAGE }}:latest
+
+      # Scans the pushed image (by digest): OS packages, JRE and the jars nested in the
+      # Spring Boot fat jar : exactly what runs in production, no test/build deps.
+      - name: Generate backend SBOM
+        uses: anchore/sbom-action@v0.24.4
+        with:
+          image: ${{ env.BACKEND_IMAGE }}@${{ steps.build.outputs.digest }}
+          format: cyclonedx-json
+          output-file: se2eend-backend-${{ steps.version.outputs.VERSION }}.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Upload backend SBOM
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom-backend
+          path: se2eend-backend-${{ steps.version.outputs.VERSION }}.cdx.json
 
   publish-frontend:
     needs: [backend-test, frontend-check]
@@ -110,6 +128,7 @@ jobs:
         run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
 
       - name: Build and push frontend image
+        id: build
         uses: docker/build-push-action@v7
         with:
           context: ./frontend/core
@@ -121,6 +140,46 @@ jobs:
           tags: |
             ${{ env.FRONTEND_IMAGE }}:${{ steps.version.outputs.VERSION }}
             ${{ env.FRONTEND_IMAGE }}:latest
+
+      - name: Generate frontend image SBOM
+        uses: anchore/sbom-action@v0.24.4
+        with:
+          image: ${{ env.FRONTEND_IMAGE }}@${{ steps.build.outputs.digest }}
+          format: cyclonedx-json
+          output-file: frontend-image.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '25'
+
+      - name: Generate frontend JS SBOM (production dependencies only)
+        working-directory: ./frontend/core
+        run: >
+          npx --yes @cyclonedx/cyclonedx-npm@7.0.1
+          --package-lock-only --omit dev
+          --output-format JSON
+          --output-file ../../frontend-js.cdx.json
+
+      - name: Merge frontend SBOMs
+        run: |
+          curl -fsSL -o cyclonedx https://github.com/CycloneDX/cyclonedx-cli/releases/download/v0.33.1/cyclonedx-linux-x64
+          chmod +x cyclonedx
+          ./cyclonedx merge \
+            --input-files frontend-image.cdx.json frontend-js.cdx.json \
+            --output-file se2eend-frontend-${{ steps.version.outputs.VERSION }}.cdx.json \
+            --name se2eend-frontend --version ${{ steps.version.outputs.VERSION }}
+          cp frontend-js.cdx.json se2eend-frontend-static-${{ steps.version.outputs.VERSION }}.cdx.json
+
+      - name: Upload frontend SBOMs
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom-frontend
+          path: |
+            se2eend-frontend-${{ steps.version.outputs.VERSION }}.cdx.json
+            se2eend-frontend-static-${{ steps.version.outputs.VERSION }}.cdx.json
 
   publish-frontend-static:
     needs: [backend-test, frontend-check]
@@ -179,11 +238,19 @@ jobs:
         with:
           name: frontend-static
 
+      - name: Download SBOMs
+        uses: actions/download-artifact@v8
+        with:
+          pattern: sbom-*
+          merge-multiple: true
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           name: sE2EEnd ${{ steps.version.outputs.VERSION }}
-          files: frontend-${{ steps.version.outputs.VERSION }}.zip
+          files: |
+            frontend-${{ steps.version.outputs.VERSION }}.zip
+            *.cdx.json
           body: |
             ## Docker Images
 
@@ -195,6 +262,14 @@ jobs:
             ## Static Frontend (shared hosting)
 
             Download `frontend-${{ steps.version.outputs.VERSION }}.zip`, extract it, edit `config.js` to point to your backend, then upload the contents to your web server.
+
+            ## SBOM
+
+            CycloneDX SBOMs listing the components shipped in each deliverable (runtime dependencies only):
+
+            - `se2eend-backend-${{ steps.version.outputs.VERSION }}.cdx.json`
+            - `se2eend-frontend-${{ steps.version.outputs.VERSION }}.cdx.json`
+            - `se2eend-frontend-static-${{ steps.version.outputs.VERSION }}.cdx.json`
 
             ## Quick Start
 
