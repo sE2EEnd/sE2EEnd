@@ -11,7 +11,7 @@ The canonical way to run sE2EEnd is with Docker Compose. The repository ships a 
 | Service    | Image                                     | Default port |
 |------------|-------------------------------------------|--------------|
 | `postgres` | `postgres:18.3`                           | 5432         |
-| `keycloak` | `quay.io/keycloak/keycloak:26.5`          | 8090 → 8080  |
+| `keycloak` | `quay.io/keycloak/keycloak:26.8.2-3`      | 8090 → 8080  |
 | `backend`  | `ghcr.io/se2eend/se2eend-backend:latest`  | 8081         |
 | `frontend` | `ghcr.io/se2eend/se2eend-frontend:latest` | 80           |
 
