@@ -60,7 +60,7 @@ PostgreSQL
 | HTTP Client | Axios (with JWT interceptor)                                              |
 | i18n        | i18next (EN + FR)                                                         |
 | Crypto      | Web Crypto API (browser-native, no lib)                                   |
-| IdP         | Keycloak 26.5                                                             |
+| IdP         | Keycloak 26.8                                                             |
 | Containers  | Docker + Docker Compose                                                   |
 | CI/CD       | GitHub Actions → GHCR                                                     |
 
