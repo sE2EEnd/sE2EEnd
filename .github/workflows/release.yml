@@ -75,9 +75,20 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # A tag with a pre-release suffix (e.g. v1.6.0-rc.1) publishes to the "next"
+      # channel and never moves "latest".
       - name: Extract version from tag
         id: version
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
+          if [[ "$VERSION" == *-* ]]; then
+            echo "CHANNEL=next" >> "$GITHUB_OUTPUT"
+            echo "PRERELEASE=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "CHANNEL=latest" >> "$GITHUB_OUTPUT"
+            echo "PRERELEASE=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Build and push backend image
         id: build
@@ -87,7 +98,7 @@ jobs:
           push: true
           tags: |
             ${{ env.BACKEND_IMAGE }}:${{ steps.version.outputs.VERSION }}
-            ${{ env.BACKEND_IMAGE }}:latest
+            ${{ env.BACKEND_IMAGE }}:${{ steps.version.outputs.CHANNEL }}
 
       # Scans the pushed image (by digest): OS packages, JRE and the jars nested in the
       # Spring Boot fat jar : exactly what runs in production, no test/build deps.
@@ -123,9 +134,20 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # A tag with a pre-release suffix (e.g. v1.6.0-rc.1) publishes to the "next"
+      # channel and never moves "latest".
       - name: Extract version from tag
         id: version
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
+          if [[ "$VERSION" == *-* ]]; then
+            echo "CHANNEL=next" >> "$GITHUB_OUTPUT"
+            echo "PRERELEASE=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "CHANNEL=latest" >> "$GITHUB_OUTPUT"
+            echo "PRERELEASE=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Build and push frontend image
         id: build
@@ -133,13 +155,9 @@ jobs:
         with:
           context: ./frontend/core
           push: true
-          build-args: |
-            VITE_KEYCLOAK_URL=http://localhost:8090
-            VITE_KEYCLOAK_REALM=se2eend
-            VITE_KEYCLOAK_CLIENT_ID=se2eend-frontend
           tags: |
             ${{ env.FRONTEND_IMAGE }}:${{ steps.version.outputs.VERSION }}
-            ${{ env.FRONTEND_IMAGE }}:latest
+            ${{ env.FRONTEND_IMAGE }}:${{ steps.version.outputs.CHANNEL }}
 
       - name: Generate frontend image SBOM
         uses: anchore/sbom-action@v0.24.4
@@ -229,9 +247,20 @@ jobs:
         with:
           fetch-depth: 0
 
+      # A tag with a pre-release suffix (e.g. v1.6.0-rc.1) publishes to the "next"
+      # channel and never moves "latest".
       - name: Extract version from tag
         id: version
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
+          if [[ "$VERSION" == *-* ]]; then
+            echo "CHANNEL=next" >> "$GITHUB_OUTPUT"
+            echo "PRERELEASE=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "CHANNEL=latest" >> "$GITHUB_OUTPUT"
+            echo "PRERELEASE=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Download static frontend artifact
         uses: actions/download-artifact@v8
@@ -248,6 +277,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: sE2EEnd ${{ steps.version.outputs.VERSION }}
+          prerelease: ${{ steps.version.outputs.PRERELEASE == 'true' }}
           files: |
             frontend-${{ steps.version.outputs.VERSION }}.zip
             *.cdx.json
