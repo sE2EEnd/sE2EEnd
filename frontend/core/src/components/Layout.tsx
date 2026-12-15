@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation, Outlet, Link } from 'react-router-dom';
-import { useKeycloak } from '@react-keycloak/web';
+import { useAuth } from '@/auth';
 import { useTranslation } from 'react-i18next';
 import {
   LayoutDashboard,
@@ -30,15 +30,12 @@ const menuItems = [
 ];
 
 export default function Layout() {
-  const { keycloak } = useKeycloak();
+  const { user, isAdmin, logout } = useAuth();
   const { t } = useTranslation();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { theme } = useTheme();
   const whatsNew = useWhatsNew();
-
-  // Check if user has admin role
-  const isAdmin = keycloak.tokenParsed?.realm_access?.roles?.includes('admin') || false;
 
   // Filter menu items based on role
   const visibleMenuItems = menuItems.filter(
@@ -46,7 +43,7 @@ export default function Layout() {
   );
 
   const handleLogout = () => {
-    keycloak.logout();
+    void logout();
   };
 
   return (
@@ -105,11 +102,11 @@ export default function Layout() {
             <div className="flex items-center gap-3 px-2 py-2">
               <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
                 <span className="text-sm font-semibold text-white">
-                  {(keycloak.tokenParsed?.preferred_username as string)?.[0]?.toUpperCase()}
+                  {user?.username?.[0]?.toUpperCase()}
                 </span>
               </div>
               <span className={cn("flex-1 text-sm font-medium truncate", "text-gray-100")}>
-                {keycloak.tokenParsed?.preferred_username}
+                {user?.username}
               </span>
               <button
                 onClick={handleLogout}
@@ -189,11 +186,11 @@ export default function Layout() {
               <div className="flex items-center gap-3 px-2 py-2">
                 <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
                   <span className="text-sm font-semibold text-white">
-                    {(keycloak.tokenParsed?.preferred_username as string)?.[0]?.toUpperCase()}
+                    {user?.username?.[0]?.toUpperCase()}
                   </span>
                 </div>
                 <span className={cn("flex-1 text-sm font-medium truncate", "text-gray-100")}>
-                  {keycloak.tokenParsed?.preferred_username}
+                  {user?.username}
                 </span>
                 <button
                   onClick={handleLogout}

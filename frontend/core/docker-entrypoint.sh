@@ -3,9 +3,14 @@ set -e
 
 cat > /usr/share/nginx/html/config.js << EOF
 window.__config = {
-  keycloakUrl: "${KEYCLOAK_URL:-http://localhost:8090}",
-  keycloakRealm: "${KEYCLOAK_REALM:-se2eend}",
-  keycloakClientId: "${KEYCLOAK_CLIENT_ID:-se2eend-frontend}"
+  oidcAuthority: "${OIDC_AUTHORITY:-}",
+  oidcClientId: "${OIDC_CLIENT_ID:-}",
+  oidcScope: "${OIDC_SCOPE:-}",
+  oidcRolesClaim: "${OIDC_ROLES_CLAIM:-}",
+  oidcAdminRole: "${OIDC_ADMIN_ROLE:-}",
+  keycloakUrl: "${KEYCLOAK_URL:-}",
+  keycloakRealm: "${KEYCLOAK_REALM:-}",
+  keycloakClientId: "${KEYCLOAK_CLIENT_ID:-}"
 };
 EOF
 
