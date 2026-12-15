@@ -195,6 +195,20 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
     }
 
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ApiError> handleInvalidCredentials(InvalidCredentialsException ex) {
+        log.info("Invalid credentials (cid={})", cid());
+        ApiError body = ApiError.of(
+                HttpStatus.UNAUTHORIZED.value(),
+                HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                ErrorCode.INVALID_CREDENTIALS.name(),
+                ex.getMessage(),
+                cid(),
+                List.of()
+        );
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
+    }
+
     @ExceptionHandler(SendRateLimitedException.class)
     public ResponseEntity<ApiError> handleRateLimited(SendRateLimitedException ex) {
         log.info("Rate limited (cid={})", cid());

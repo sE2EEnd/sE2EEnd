@@ -40,6 +40,31 @@ class OidcConfigurationTest {
         assertThat(r.getProperty("auth.oidc.roles-claim")).isEmpty();
         assertThat(r.getProperty("auth.oidc.admin-role")).isEqualTo("admin");
         assertThat(r.getProperty("auth.legacy-keycloak.url")).isEmpty();
+        assertThat(r.getProperty("auth.mode")).isEqualTo("oidc");
+        assertThat(r.getProperty("auth.simple.admin-username")).isEqualTo("admin");
+        assertThat(r.getProperty("auth.simple.admin-password")).isEmpty();
+        assertThat(r.getProperty("auth.simple.jwt-secret")).isEmpty();
+        assertThat(r.getProperty("auth.simple.token-ttl-seconds")).isEqualTo("3600");
+    }
+
+    @Test
+    void simpleModeVariables_areMapped() throws IOException {
+        var r = resolver(Map.of(
+                "AUTH_MODE", "simple",
+                "SIMPLE_AUTH_ADMIN_USERNAME", "root",
+                "SIMPLE_AUTH_ADMIN_PASSWORD", "pw",
+                "SIMPLE_AUTH_ADMIN_EMAIL", "root@example.com",
+                "SIMPLE_AUTH_ADMIN_USER_ID", "550e8400-e29b-41d4-a716-446655440000",
+                "SIMPLE_AUTH_JWT_SECRET", "s3cr3t",
+                "SIMPLE_AUTH_TOKEN_TTL", "600"), "application.yml");
+
+        assertThat(r.getProperty("auth.mode")).isEqualTo("simple");
+        assertThat(r.getProperty("auth.simple.admin-username")).isEqualTo("root");
+        assertThat(r.getProperty("auth.simple.admin-password")).isEqualTo("pw");
+        assertThat(r.getProperty("auth.simple.admin-email")).isEqualTo("root@example.com");
+        assertThat(r.getProperty("auth.simple.admin-user-id")).isEqualTo("550e8400-e29b-41d4-a716-446655440000");
+        assertThat(r.getProperty("auth.simple.jwt-secret")).isEqualTo("s3cr3t");
+        assertThat(r.getProperty("auth.simple.token-ttl-seconds")).isEqualTo("600");
     }
 
     @Test
