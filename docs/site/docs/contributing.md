@@ -76,7 +76,7 @@ sE2EEnd/
 │   └── themes/se2eend/       # Custom login theme
 ├── docs/
 │   └── site/                 # This Docusaurus site
-└── docker-compose.yml
+└── compose.yml
 ```
 
 ## Adding a translation

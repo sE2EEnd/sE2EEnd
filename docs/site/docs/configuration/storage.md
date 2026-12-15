@@ -23,7 +23,7 @@ The path inside the container is fixed to `/app/uploads` and is mounted as the `
 **Backup:** To back up uploaded files, snapshot the Docker volume or mount an external path:
 
 ```yaml
-# docker-compose.yml override
+# compose.yml override
 volumes:
   uploads_data:
     driver: local

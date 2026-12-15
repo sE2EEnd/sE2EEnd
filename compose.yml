@@ -18,6 +18,9 @@ services:
       timeout: 3s
       retries: 10
 
+  # DEPRECATED: bundled identity provider, kept so that an unchanged 1.5 setup keeps working.
+  # It leaves this file in 2.0. Prefer your own OpenID Connect provider (OIDC_* in .env),
+  # see https://se2eend.github.io/sE2EEnd/deployment/authentication
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.2-3
     container_name: keycloak-se2eend
@@ -61,6 +64,22 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/se2eend
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+      # Authentication: "oidc" (default) or "simple". The same variable feeds the frontend.
+      AUTH_MODE: ${AUTH_MODE:-}
+      # OIDC mode: your provider. While OIDC_ISSUER_URI is empty, the deprecated KEYCLOAK_*
+      # settings below (bundled Keycloak) are used instead.
+      OIDC_ISSUER_URI: ${OIDC_ISSUER_URI:-}
+      OIDC_JWK_SET_URI: ${OIDC_JWK_SET_URI:-}
+      OIDC_ROLES_CLAIM: ${OIDC_ROLES_CLAIM:-}
+      OIDC_ADMIN_ROLE: ${OIDC_ADMIN_ROLE:-}
+      # Simple mode (AUTH_MODE=simple)
+      SIMPLE_AUTH_ADMIN_USERNAME: ${SIMPLE_AUTH_ADMIN_USERNAME:-admin}
+      SIMPLE_AUTH_ADMIN_PASSWORD: ${SIMPLE_AUTH_ADMIN_PASSWORD:-}
+      SIMPLE_AUTH_ADMIN_EMAIL: ${SIMPLE_AUTH_ADMIN_EMAIL:-}
+      SIMPLE_AUTH_ADMIN_USER_ID: ${SIMPLE_AUTH_ADMIN_USER_ID:-}
+      SIMPLE_AUTH_JWT_SECRET: ${SIMPLE_AUTH_JWT_SECRET:-}
+      SIMPLE_AUTH_TOKEN_TTL: ${SIMPLE_AUTH_TOKEN_TTL:-3600}
+      # Deprecated (bundled Keycloak), ignored once OIDC_ISSUER_URI is set.
       KEYCLOAK_URL: http://keycloak:8080
       KEYCLOAK_EXTERNAL_URL: ${KEYCLOAK_EXTERNAL_URL:-http://localhost:8090}
       KEYCLOAK_REALM: ${KEYCLOAK_REALM:-se2eend}
@@ -88,6 +107,14 @@ services:
     ports:
       - "80:80"
     environment:
+      AUTH_MODE: ${AUTH_MODE:-}
+      # Same issuer as the backend's OIDC_ISSUER_URI; set OIDC_AUTHORITY only to override it.
+      OIDC_AUTHORITY: ${OIDC_AUTHORITY:-${OIDC_ISSUER_URI:-}}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_SCOPE: ${OIDC_SCOPE:-}
+      OIDC_ROLES_CLAIM: ${OIDC_ROLES_CLAIM:-}
+      OIDC_ADMIN_ROLE: ${OIDC_ADMIN_ROLE:-}
+      # Deprecated (bundled Keycloak), ignored once OIDC_ISSUER_URI (or OIDC_AUTHORITY) is set.
       KEYCLOAK_URL: ${KEYCLOAK_EXTERNAL_URL:-http://localhost:8090}
       KEYCLOAK_REALM: ${KEYCLOAK_REALM:-se2eend}
       KEYCLOAK_CLIENT_ID: se2eend-frontend

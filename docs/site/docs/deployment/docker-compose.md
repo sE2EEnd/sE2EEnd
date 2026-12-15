@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Docker Compose
 
-The canonical way to run sE2EEnd is with Docker Compose. The repository ships a `docker-compose.yml` that starts all four services.
+The canonical way to run sE2EEnd is with Docker Compose. The repository ships a `compose.yml` that starts all four services.
 
 ## Services
 

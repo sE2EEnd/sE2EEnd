@@ -19,18 +19,57 @@ cp .env.example .env
 
 The database name is fixed to `se2eend`. Keycloak uses its own database (`keycloak`) created by `init-databases.sql` on first boot.
 
-## Keycloak
+## Authentication
+
+See [Authentication](./authentication) for the three setups (bundled Keycloak, another OIDC provider, simple mode), provider examples and pitfalls.
+
+| Variable | Default | Description |
+|---|---|---|
+| `AUTH_MODE` | `oidc` | `oidc` (any OpenID Connect provider) or `simple` (one built-in administrator). Feeds both the backend and the frontend. |
+
+### OIDC mode
+
+| Variable | Default | Description |
+|---|---|---|
+| `OIDC_ISSUER_URI` | _(empty: `KEYCLOAK_*` below)_ | Issuer URL, exactly as in the `iss` claim. Feeds the backend and the frontend. |
+| `OIDC_AUTHORITY` | `OIDC_ISSUER_URI` | Issuer URL used by the browser, only if it differs |
+| `OIDC_CLIENT_ID` | `se2eend-frontend` | Client ID of the public (PKCE) client |
+| `OIDC_SCOPE` | `openid profile email` | Add `offline_access` to get a refresh token from most providers |
+| `OIDC_ROLES_CLAIM` | `groups` (`realm_access.roles` with `KEYCLOAK_*`) | Dot-separated path to the roles claim in the access token |
+| `OIDC_ADMIN_ROLE` | `admin` | Role granting access to the admin page |
+| `OIDC_JWK_SET_URI` | _(discovered)_ | Only if the backend cannot reach the issuer's discovery document |
+
+:::danger
+With Keycloak and `OIDC_*`, set `OIDC_ROLES_CLAIM=realm_access.roles`, or the administrator silently loses admin access.
+:::
+
+### Bundled Keycloak (deprecated variables)
+
+Used only when `OIDC_ISSUER_URI` is empty. Still supported, removed in 2.0.
 
 | Variable | Default | Description |
 |---|---|---|
 | `KEYCLOAK_ADMIN` | `admin` | Keycloak admin console username |
-| `KEYCLOAK_ADMIN_PASSWORD` | `admin` | Keycloak admin console password — **change in production** |
-| `KEYCLOAK_REALM` | `se2eend` | Realm name — must match the imported realm config |
-| `KEYCLOAK_EXTERNAL_URL` | `http://localhost:8090` | Public URL of Keycloak **as seen by browsers** — used for JWT issuer validation |
+| `KEYCLOAK_ADMIN_PASSWORD` | `admin` | Keycloak admin console password - **change in production** |
+| `KEYCLOAK_REALM` | `se2eend` | Realm name - must match the imported realm config |
+| `KEYCLOAK_EXTERNAL_URL` | `http://localhost:8090` | Public URL of Keycloak **as seen by browsers** - used for JWT issuer validation |
 
 :::warning
 `KEYCLOAK_EXTERNAL_URL` must exactly match the URL browsers use to reach Keycloak. A mismatch causes JWT validation failures (`issuer mismatch`). Include the scheme and any path prefix, e.g. `https://auth.your-domain.com`.
 :::
+
+### Simple mode
+
+Used when `AUTH_MODE=simple` (`compose.simple.yml`).
+
+| Variable | Default | Description |
+|---|---|---|
+| `SIMPLE_AUTH_ADMIN_PASSWORD` | _(required)_ | Administrator password, at most 72 bytes |
+| `SIMPLE_AUTH_JWT_SECRET` | _(required)_ | Token signing key, at least 32 bytes: `openssl rand -base64 48` |
+| `SIMPLE_AUTH_ADMIN_USERNAME` | `admin` | Administrator login |
+| `SIMPLE_AUTH_ADMIN_EMAIL` | `admin@se2eend.local` | Administrator e-mail |
+| `SIMPLE_AUTH_ADMIN_USER_ID` | _(derived from the username)_ | Fixed UUID of the administrator |
+| `SIMPLE_AUTH_TOKEN_TTL` | `3600` | Token lifetime, in seconds |
 
 ## Application
 

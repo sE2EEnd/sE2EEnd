@@ -209,7 +209,7 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 				<configuration>
-					<!-- mvn spring-boot:run targets the local Keycloak from docker-compose (application-dev.yml) -->
+					<!-- mvn spring-boot:run targets the local Keycloak from compose.yml (application-dev.yml) -->
 					<profiles>
 						<profile>dev</profile>
 					</profiles>

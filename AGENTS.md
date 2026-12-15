@@ -10,7 +10,7 @@
 
 Key capabilities:
 - E2EE file transfers (AES-256-GCM, client-side only)
-- Enterprise authentication via Keycloak (OAuth2 / OIDC)
+- Authentication via any OpenID Connect provider (`AUTH_MODE=oidc`, default), or a built-in simple mode (`AUTH_MODE=simple`, one administrator, no IdP). `compose.yml` still bundles a Keycloak, deprecated, removed in 2.0
 - Password-protected transfers
 - Per-transfer download limits and expiration dates
 - Instant revocation
@@ -26,16 +26,16 @@ Key capabilities:
 ```
 Browser (React)
   ├── Encrypts files locally (Web Crypto API)
-  ├── Authenticates via Keycloak (JWT Bearer)
+  ├── Authenticates via the OIDC provider (oidc-client-ts, PKCE) or the backend's simple login (JWT Bearer)
   └── Sends ciphertext to backend
 
 Backend (Spring Boot)
   ├── Stores ciphertext + file metadata
-  ├── Validates JWTs (via Keycloak JWKS)
+  ├── Validates JWTs (OIDC provider JWKS, or its own HS256 key in simple mode)
   └── Exposes REST API at /api/v1
 
-Keycloak
-  └── Identity Provider (OAuth2/OIDC, realm: se2eend)
+Identity provider (AUTH_MODE=oidc only)
+  └── Any OIDC provider (the Keycloak bundled in compose.yml, realm se2eend, is deprecated)
 
 PostgreSQL
   └── Persists sends + file metadata
@@ -56,11 +56,11 @@ PostgreSQL
 | API Docs    | SpringDoc OpenAPI (disabled by default, `SWAGGER_ENABLED=true` to enable) |
 | Frontend    | React 19, TypeScript 5, Vite 7                                            |
 | Styling     | Tailwind CSS 3.4                                                          |
-| Auth (FE)   | @react-keycloak/web + keycloak-js                                         |
+| Auth (FE)   | oidc-client-ts (OIDC mode), own login form (simple mode), see `src/auth/` |
 | HTTP Client | Axios (with JWT interceptor)                                              |
 | i18n        | i18next (EN + FR)                                                         |
 | Crypto      | Web Crypto API (browser-native, no lib)                                   |
-| IdP         | Keycloak 26.8                                                             |
+| IdP         | Any OIDC provider; Keycloak 26.8 bundled in compose.yml (deprecated)      |
 | Containers  | Docker + Docker Compose                                                   |
 | CI/CD       | GitHub Actions → GHCR                                                     |
 
@@ -104,7 +104,9 @@ sE2EEnd/
 │   ├── backend.yml                   # CI: Maven build + tests
 │   ├── frontend.yml                  # CI: lint + build
 │   └── release.yml                   # Release: Docker → GHCR
-├── docker-compose.yml                # Dev environment
+├── compose.yml                       # Default stack (bundled Keycloak, deprecated)
+├── compose.simple.yml                # Simple mode, no Keycloak
+├── compose.build.yml                 # Override: build images from local sources
 ├── .env.example                      # All required env vars
 ├── README.md                         # Human-facing documentation
 ├── CONTRIBUTING.md
@@ -128,10 +130,10 @@ cp .env.example .env
 # Edit .env with your values
 ```
 
-### 2. Start infrastructure (PostgreSQL + Keycloak)
+### 2. Start infrastructure (PostgreSQL + bundled Keycloak)
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 Services started:
@@ -196,7 +198,7 @@ There are currently no frontend unit tests (only lint + build check in CI).
 
 **Base URL:** `/api/v1`
 
-**Authentication:** Bearer JWT (from Keycloak). The frontend injects it automatically via Axios interceptor in `services/api.ts`.
+**Authentication:** Bearer JWT, issued by the OIDC provider (`AUTH_MODE=oidc`) or by the backend itself (`AUTH_MODE=simple`, `POST /api/v1/auth/login` and `/refresh`, see `controller/AuthController.java`). The frontend injects it automatically via the Axios interceptor in `services/http.ts`.
 
 ### Public routes (no auth required)
 
@@ -319,21 +321,23 @@ See `.env.example` for the full list. Key variables:
 | Variable | Description |
 |----------|-------------|
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` | Database credentials |
-| `KEYCLOAK_ADMIN` / `KEYCLOAK_ADMIN_PASSWORD` | Keycloak admin |
-| `KEYCLOAK_EXTERNAL_URL` | Public Keycloak URL (used by frontend) |
-| `OIDC_ISSUER_URI` | Backend: expected token issuer (required, any OIDC provider) |
+| `AUTH_MODE` | `oidc` (default, also when empty) or `simple`; one variable for both backend and frontend |
+| `OIDC_ISSUER_URI` | Expected token issuer (any OIDC provider). Compose also feeds it to the frontend as `OIDC_AUTHORITY` |
+| `OIDC_AUTHORITY` | Frontend: issuer URL for the browser (defaults to `OIDC_ISSUER_URI` in compose) |
+| `OIDC_CLIENT_ID` / `OIDC_SCOPE` | Frontend: public client ID (default `se2eend-frontend`) / scopes (default `openid profile email`) |
 | `OIDC_JWK_SET_URI` | Backend: JWK set URI (optional, discovered from the issuer if empty) |
-| `OIDC_ROLES_CLAIM` / `OIDC_ADMIN_ROLE` | Backend: roles claim path (default `groups`) / admin role (default `admin`) |
-
-Backend: `KEYCLOAK_URL` / `KEYCLOAK_EXTERNAL_URL` / `KEYCLOAK_REALM` are a deprecated alias, used only when `OIDC_ISSUER_URI` is unset (logged as a warning, removed in 2.0). See `config/OidcSettings.java`.
+| `OIDC_ROLES_CLAIM` / `OIDC_ADMIN_ROLE` | Roles claim path (default `groups`) / admin role (default `admin`), backend and frontend |
+| `SIMPLE_AUTH_ADMIN_PASSWORD` / `SIMPLE_AUTH_JWT_SECRET` | Simple mode: required admin password / HS256 secret (32+ bytes) |
+| `SIMPLE_AUTH_ADMIN_USERNAME` / `SIMPLE_AUTH_TOKEN_TTL` | Simple mode: admin login (default `admin`) / token lifetime (default 3600 s) |
+| `KEYCLOAK_ADMIN` / `KEYCLOAK_ADMIN_PASSWORD` | Bundled Keycloak admin console |
 | `FRONTEND_URL` | Allowed CORS origin for backend |
 | `THEME_COLOR_PRIMARY` | Brand color (hex) |
 
-Frontend build-time env vars (Vite `VITE_*`):
-- `VITE_KEYCLOAK_URL`
-- `VITE_KEYCLOAK_REALM`
-- `VITE_KEYCLOAK_CLIENT_ID`
+Deprecated: `KEYCLOAK_URL` / `KEYCLOAK_EXTERNAL_URL` / `KEYCLOAK_REALM` (backend) and `KEYCLOAK_URL` / `KEYCLOAK_REALM` / `KEYCLOAK_CLIENT_ID` (frontend) are an alias, used only when `OIDC_ISSUER_URI` (backend) / `oidcAuthority` (frontend) is unset; they imply `realm_access.roles` as roles claim. The backend logs a warning; removed in 2.0. See `config/OidcSettings.java` and `frontend/core/src/config.ts`.
 
+Compose files: `compose.yml` (default; its bundled Keycloak is deprecated, removed in 2.0), `compose.simple.yml` (simple mode, no Keycloak), `compose.build.yml` (override to build from local sources). User-facing auth docs: `docs/site/docs/deployment/authentication.md`.
+
+Frontend runtime config: `/config.js` (`window.__config`), written by `docker-entrypoint.sh` from the variables above, or edited by hand for the static build. Keys: `apiUrl`, `authMode`, `oidcAuthority`, `oidcClientId`, `oidcScope`, `oidcRolesClaim`, `oidcAdminRole`. The only Vite build-time variable is `VITE_DEMO_MODE`.
 ---
 
 ## What NOT to Do
