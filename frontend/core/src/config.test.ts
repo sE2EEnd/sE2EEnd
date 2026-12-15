@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { resolveAuthConfig } from './config'
+import { describe, expect, it, vi } from 'vitest'
+import { resolveAuthConfig, resolveAuthMode } from './config'
 
 describe('resolveAuthConfig', () => {
   it('uses the OIDC settings when oidcAuthority is set, with "groups" as default roles claim', () => {
@@ -80,5 +80,26 @@ describe('resolveAuthConfig', () => {
       adminRole: 'superuser',
       legacy: true,
     })
+  })
+})
+
+describe('resolveAuthMode', () => {
+  it('defaults to oidc', () => {
+    expect(resolveAuthMode(undefined)).toBe('oidc')
+    expect(resolveAuthMode({})).toBe('oidc')
+    expect(resolveAuthMode({ authMode: '  ' })).toBe('oidc')
+    expect(resolveAuthMode({ authMode: 'oidc' })).toBe('oidc')
+  })
+
+  it('reads simple, ignoring case and spaces', () => {
+    expect(resolveAuthMode({ authMode: 'simple' })).toBe('simple')
+    expect(resolveAuthMode({ authMode: ' SIMPLE ' })).toBe('simple')
+  })
+
+  it('falls back to oidc for an unknown value', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    expect(resolveAuthMode({ authMode: 'keycloak' })).toBe('oidc')
+    expect(warn).toHaveBeenCalled()
+    warn.mockRestore()
   })
 })

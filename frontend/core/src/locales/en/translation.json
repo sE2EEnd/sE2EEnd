@@ -415,5 +415,16 @@
   "auth": {
     "signInFailed": "Sign-in failed. Please try again.",
     "retry": "Sign in"
+  },
+  "login": {
+    "title": "Sign in",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "invalidCredentials": "Invalid username or password.",
+    "tooManyAttempts": "Too many failed attempts. Please try again later.",
+    "tooManyAttemptsRetry": "Too many failed attempts. Please try again in {{minutes}} min.",
+    "failed": "Sign-in failed. Please try again.",
+    "e2eeNotice": "Your files are encrypted in your browser before upload."
   }
 }

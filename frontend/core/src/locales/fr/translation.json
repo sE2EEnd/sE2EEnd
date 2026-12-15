@@ -415,5 +415,16 @@
   "auth": {
     "signInFailed": "La connexion a échoué. Veuillez réessayer.",
     "retry": "Se connecter"
+  },
+  "login": {
+    "title": "Connexion",
+    "username": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "invalidCredentials": "Nom d'utilisateur ou mot de passe incorrect.",
+    "tooManyAttempts": "Trop de tentatives échouées. Réessayez plus tard.",
+    "tooManyAttemptsRetry": "Trop de tentatives échouées. Réessayez dans {{minutes}} min.",
+    "failed": "La connexion a échoué. Veuillez réessayer.",
+    "e2eeNotice": "Vos fichiers sont chiffrés dans votre navigateur avant l'envoi."
   }
 }

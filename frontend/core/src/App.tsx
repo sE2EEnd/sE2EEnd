@@ -10,6 +10,9 @@ import ProfilePage from './features/profile/ProfilePage';
 import DownloadPage from './features/download/DownloadPage';
 import AdminPage from './features/admin/AdminPage';
 import NotFoundPage from './features/not-found/NotFoundPage';
+import LoginPage from './features/auth/LoginPage';
+import { isLoginPath } from './auth/returnTo';
+import { config, resolveAuthMode } from './config';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { DarkModeProvider, useDarkMode } from './contexts/DarkModeContext';
 import { TooltipProvider } from './components/ui/tooltip';
@@ -19,6 +22,7 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import { Toaster } from 'sonner';
 
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '');
+const simpleAuth = resolveAuthMode(config) === 'simple';
 
 // Created on first render, once auth is initialized: the login callback (/auth/callback) has then
 // already been replaced by the page the user asked for, which the router reads only at creation.
@@ -28,6 +32,8 @@ const createRouter = () => createBrowserRouter(
       path: '/download/:accessId',
       element: <DownloadPage />,
     },
+    // Built-in login form, simple authentication mode only.
+    ...(simpleAuth ? [{ path: '/login', element: <LoginPage /> }] : []),
     {
       element: <Layout />,
       children: [
@@ -54,6 +60,7 @@ function App() {
   const { initialized, authenticated, error, login } = useAuth();
   const { t } = useTranslation();
   const loginStarted = useRef(false);
+  const [loginFailed, setLoginFailed] = useState(false);
   const [instanceConfig, setInstanceConfig] = useState<ThemeConfig | null>(null);
   const [configLoading, setConfigLoading] = useState(true);
 
@@ -64,20 +71,35 @@ function App() {
   }, []);
 
   const isDownloadRoute = window.location.pathname.includes('/download/');
-  const loginRequired = initialized && !configLoading && !error && !authenticated
+  const isLoginRoute = simpleAuth && isLoginPath(window.location.pathname, import.meta.env.BASE_URL);
+  const loginRequired = initialized && !configLoading && !error && !authenticated && !isLoginRoute
     && !(isDownloadRoute && !instanceConfig?.requireAuthForDownload);
 
   useEffect(() => {
     if (loginRequired && !loginStarted.current) {
       loginStarted.current = true;
       login().catch((err: unknown) => {
+        // E.g. identity provider unreachable: show the error screen instead of an endless spinner.
         console.error('[auth] Login redirect failed', err);
-        loginStarted.current = false;
+        setLoginFailed(true);
       });
     }
   }, [loginRequired, login]);
 
-  if (error && !authenticated) {
+  const retryLogin = () => {
+    if (error) {
+      login(import.meta.env.BASE_URL).catch((err: unknown) => {
+        console.error('[auth] Login redirect failed', err);
+        setLoginFailed(true);
+      });
+      return;
+    }
+    // Lets the effect above start the login redirect again.
+    loginStarted.current = false;
+    setLoginFailed(false);
+  };
+
+  if ((error || loginFailed) && !authenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br-primary p-4">
         <div className="max-w-md w-full rounded-2xl bg-white dark:bg-gray-800 p-6 shadow-xl text-center space-y-4">
@@ -85,7 +107,7 @@ function App() {
           <p className="text-gray-900 dark:text-gray-100 font-semibold">{t('auth.signInFailed')}</p>
           <button
             type="button"
-            onClick={() => { void login(import.meta.env.BASE_URL); }}
+            onClick={retryLogin}
             className="px-4 py-2.5 text-sm font-bold text-white rounded-xl bg-primary hover:bg-primary-dark"
           >
             {t('auth.retry')}
