@@ -3,6 +3,7 @@ set -e
 
 cat > /usr/share/nginx/html/config.js << EOF
 window.__config = {
+  authMode: "${AUTH_MODE:-oidc}",
   oidcAuthority: "${OIDC_AUTHORITY:-}",
   oidcClientId: "${OIDC_CLIENT_ID:-}",
   oidcScope: "${OIDC_SCOPE:-}",

@@ -3,6 +3,9 @@
 window.__config = {
   // Backend API base URL; empty = same origin, "/api/v1".
   apiUrl: "",
+  // "oidc" (default): sign in with an OpenID Connect provider (settings below).
+  // "simple": built-in login of the backend (AUTH_MODE=simple), the oidc* settings are ignored.
+  authMode: "oidc",
   // OpenID Connect provider (issuer URL). Its redirect URIs must allow <app URL>/auth/callback.
   oidcAuthority: "http://localhost:8090/realms/se2eend",
   oidcClientId: "se2eend-frontend",

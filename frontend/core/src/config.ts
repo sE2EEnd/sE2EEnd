@@ -1,6 +1,8 @@
 /** Runtime configuration, written to /config.js by docker-entrypoint.sh (or by hand for a static build). */
 export interface RuntimeConfig {
   apiUrl?: string;
+  /** `oidc` (default) or `simple`, same values as the backend's AUTH_MODE. */
+  authMode?: string;
   oidcAuthority?: string;
   oidcClientId?: string;
   oidcScope?: string;
@@ -38,6 +40,23 @@ export const DEFAULT_ADMIN_ROLE = 'admin';
 export const LEGACY_DEFAULT_URL = 'http://localhost:8090';
 export const LEGACY_DEFAULT_REALM = 'se2eend';
 export const LEGACY_ROLES_CLAIM = 'realm_access.roles';
+
+/** Source of identity: any OpenID Connect provider, or the backend's built-in login. */
+export type AuthMode = 'oidc' | 'simple';
+
+/**
+ * Resolves the authentication mode, with the same rules as the backend (AuthMode.java): case and
+ * surrounding spaces are ignored, empty means `oidc`. An unknown value falls back to `oidc` (the
+ * backend refuses to start with it anyway).
+ */
+export function resolveAuthMode(raw: RuntimeConfig | undefined): AuthMode {
+  const mode = raw?.authMode?.trim().toLowerCase();
+  if (mode === 'simple') return 'simple';
+  if (mode && mode !== 'oidc') {
+    console.warn(`[config] Unknown authMode "${raw?.authMode}", using "oidc"`);
+  }
+  return 'oidc';
+}
 
 function text(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
