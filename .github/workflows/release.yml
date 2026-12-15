@@ -293,14 +293,6 @@ jobs:
 
             Download `frontend-${{ steps.version.outputs.VERSION }}.zip`, extract it, edit `config.js` to point to your backend, then upload the contents to your web server.
 
-            ## SBOM
-
-            CycloneDX SBOMs listing the components shipped in each deliverable (runtime dependencies only):
-
-            - `se2eend-backend-${{ steps.version.outputs.VERSION }}.cdx.json`
-            - `se2eend-frontend-${{ steps.version.outputs.VERSION }}.cdx.json`
-            - `se2eend-frontend-static-${{ steps.version.outputs.VERSION }}.cdx.json`
-
             ## Quick Start
 
             See the [README](https://github.com/sE2EEnd/sE2EEnd#readme) for setup instructions.
