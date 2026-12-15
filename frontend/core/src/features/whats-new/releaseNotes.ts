@@ -14,24 +14,13 @@ export interface ReleaseNote {
   items: ReleaseNoteItem[];
 }
 
-/**
- * Release notes shown in the "What's new" dialog, newest first.
- * Adding an entry at the top makes the dialog open once for every signed-in user.
- * Add the matching translations in both locales/en and locales/fr.
- */
 export const releaseNotes: ReleaseNote[] = [
   {
-    version: '1.6.0',
-    date: '2026-11-17',
-    items: [
-      { id: 'customExpiration', icon: CalendarClock },
-    ],
-  },
-  {
     version: '1.5.0',
-    date: '2026-11-02',
+    date: '2026-12-02',
     items: [
       { id: 'recipientDestroy', icon: Flame },
+      { id: 'customExpiration', icon: CalendarClock },
     ],
   },
   {
