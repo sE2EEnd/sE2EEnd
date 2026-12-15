@@ -269,10 +269,13 @@ jobs:
           pattern: sbom-*
           merge-multiple: true
 
-      - name: Create GitHub Release
+      # Releases are immutable: assets can only be attached before publication. The release is
+      # created as a draft with all its assets, then published by the next step.
+      - name: Create GitHub Release (draft)
         uses: softprops/action-gh-release@v2
         with:
           name: sE2EEnd ${{ steps.version.outputs.VERSION }}
+          draft: true
           prerelease: ${{ steps.version.outputs.PRERELEASE == 'true' }}
           files: |
             frontend-${{ steps.version.outputs.VERSION }}.zip
@@ -293,3 +296,14 @@ jobs:
 
             See the [README](https://github.com/sE2EEnd/sE2EEnd#readme) for setup instructions.
           generate_release_notes: true
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ "${{ steps.version.outputs.PRERELEASE }}" = "true" ]; then
+            gh release edit "$GITHUB_REF_NAME" --draft=false --prerelease --latest=false
+          else
+            gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+          fi
