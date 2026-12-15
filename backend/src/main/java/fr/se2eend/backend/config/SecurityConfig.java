@@ -23,6 +23,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.net.URI;
 import java.util.Arrays;
 import java.util.List;
 
@@ -35,8 +36,11 @@ public class SecurityConfig {
     @Value("${security.frontend-url}")
     private String frontendUrls;
 
-    @Value("${security.keycloak-url}")
-    private String keycloakUrl;
+    private final OidcSettings oidcSettings;
+
+    public SecurityConfig(OidcSettings oidcSettings) {
+        this.oidcSettings = oidcSettings;
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -58,7 +62,8 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(new KeycloakJwtAuthenticationConverter()))
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(new OidcJwtAuthenticationConverter(
+                                oidcSettings.rolesClaim(), oidcSettings.adminRole())))
                 )
                 .headers(headers -> headers
                         .contentSecurityPolicy(csp -> csp
@@ -67,7 +72,7 @@ public class SecurityConfig {
                                         "script-src 'self'; " +
                                         "style-src 'self' 'unsafe-inline'; " +
                                         "img-src 'self' data: https:; " +
-                                        "connect-src 'self' " + keycloakUrl + "; " +
+                                        "connect-src 'self' " + originOf(oidcSettings.issuerUri()) + "; " +
                                         "frame-ancestors 'none'; " +
                                         "base-uri 'self'; " +
                                         "form-action 'self'"
@@ -81,6 +86,24 @@ public class SecurityConfig {
                 );
 
         return http.build();
+    }
+
+    /**
+     * Origin (scheme://host[:port]) of the given URL, used to allow the browser to reach the
+     * identity provider in the CSP connect-src directive.
+     */
+    static String originOf(String url) {
+        URI uri;
+        try {
+            uri = URI.create(url == null ? "" : url.trim());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException("OIDC issuer URI is not a valid URL: " + url, e);
+        }
+        if (uri.getScheme() == null || uri.getHost() == null) {
+            throw new IllegalStateException("OIDC issuer URI must be an absolute URL: " + url);
+        }
+        String origin = uri.getScheme() + "://" + uri.getHost();
+        return uri.getPort() == -1 ? origin : origin + ":" + uri.getPort();
     }
 
     private static AuthorizationManager<RequestAuthorizationContext> authIfRequired(InstanceSettingsService settings) {

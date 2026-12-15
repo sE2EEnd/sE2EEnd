@@ -143,7 +143,7 @@ Services started:
 ```bash
 cd backend
 mvn spring-boot:run
-# Starts on port 8081
+# Starts on port 8081 with the "dev" profile (application-dev.yml → local Keycloak on :8090)
 # Flyway runs migrations automatically on startup
 # Swagger UI (if SWAGGER_ENABLED=true): http://localhost:8081/swagger-ui.html
 ```
@@ -321,6 +321,11 @@ See `.env.example` for the full list. Key variables:
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` | Database credentials |
 | `KEYCLOAK_ADMIN` / `KEYCLOAK_ADMIN_PASSWORD` | Keycloak admin |
 | `KEYCLOAK_EXTERNAL_URL` | Public Keycloak URL (used by frontend) |
+| `OIDC_ISSUER_URI` | Backend: expected token issuer (required, any OIDC provider) |
+| `OIDC_JWK_SET_URI` | Backend: JWK set URI (optional, discovered from the issuer if empty) |
+| `OIDC_ROLES_CLAIM` / `OIDC_ADMIN_ROLE` | Backend: roles claim path (default `groups`) / admin role (default `admin`) |
+
+Backend: `KEYCLOAK_URL` / `KEYCLOAK_EXTERNAL_URL` / `KEYCLOAK_REALM` are a deprecated alias, used only when `OIDC_ISSUER_URI` is unset (logged as a warning, removed in 2.0). See `config/OidcSettings.java`.
 | `FRONTEND_URL` | Allowed CORS origin for backend |
 | `THEME_COLOR_PRIMARY` | Brand color (hex) |
 
