@@ -28,11 +28,12 @@ const sidebars: SidebarsConfig = {
       link: {
         type: 'generated-index',
         slug: '/deployment',
-        description: 'Deploy sE2EEnd in production with Docker Compose, configure a reverse proxy, and set up Keycloak.',
+        description: 'Deploy sE2EEnd in production with Docker Compose, connect your OpenID Connect provider, and configure a reverse proxy.',
       },
       items: [
         'deployment/docker-compose',
         'deployment/environment-variables',
+        'deployment/authentication',
         'deployment/keycloak',
         'deployment/reverse-proxy',
       ],

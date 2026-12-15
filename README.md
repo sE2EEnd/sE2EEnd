@@ -21,7 +21,7 @@ Built for teams who can't compromise on privacy.
 ![TypeScript](https://img.shields.io/badge/TypeScript_6-3178C6?style=flat&logo=typescript&logoColor=white)
 ![Java](https://img.shields.io/badge/Java_25-ED8B00?style=flat&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot_4-6DB33F?style=flat&logo=springboot&logoColor=white)
-![Keycloak](https://img.shields.io/badge/Keycloak_26-4D4D4D?style=flat&logo=keycloak&logoColor=white)
+![OpenID Connect](https://img.shields.io/badge/OpenID_Connect-F78C40?style=flat&logo=openid&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
 
 </div>
@@ -43,6 +43,7 @@ Built for teams who can't compromise on privacy.
 - [Features](#features)
 - [Tech stack](#tech-stack)
 - [Quick start](#quick-start)
+  - [Without an identity provider](#quick-start-without-an-identity-provider-simple-mode)
 - [Project structure](#project-structure)
 - [Contributing](#contributing)
 - [Security](#security)
@@ -88,7 +89,8 @@ Browser (recipient)
 - QR code generation for cross-device sharing
 
 **Authentication & administration**
-- Enterprise-grade auth via [Keycloak](https://github.com/keycloak/keycloak) — OAuth2 / OIDC, SSO, LDAP / Active Directory, MFA
+- Sign-in with any OpenID Connect provider (Keycloak, Authentik, Pocket ID...): SSO, LDAP / Active Directory, MFA, from your identity provider
+- Simple mode for personal instances: one built-in administrator, no identity provider
 - Admin dashboard: manage all transfers, monitor storage usage, view deletion audit logs
 - Configurable instance policies (require auth for download, enforce transfer passwords…)
 
@@ -107,7 +109,7 @@ Browser (recipient)
 |---|---|
 | Frontend | React 19 + TypeScript 6 + Vite 8 + ShadcnUI, served by nginx |
 | Backend | Spring Boot 4 (Java 25) |
-| Auth | Keycloak 26 (OAuth2 / OIDC) |
+| Auth | Any OpenID Connect provider (oidc-client-ts, PKCE), or built-in simple mode |
 | Database | PostgreSQL 18 |
 | Encryption | Web Crypto API — AES-256-GCM |
 | Storage | Local filesystem or any S3-compatible object store |
@@ -131,7 +133,7 @@ You don't need the full source code. Pull only what's needed to run the stack:
 ```bash
 git clone --depth=1 --filter=blob:none --sparse https://github.com/sE2EEnd/sE2EEnd.git
 cd sE2EEnd
-git sparse-checkout set --no-cone /docker-compose.yml /.env.example /init-databases.sql keycloak/
+git sparse-checkout set --no-cone /compose.yml /.env.example /init-databases.sql keycloak/
 ```
 
 ### 2. Configure
@@ -140,14 +142,20 @@ git sparse-checkout set --no-cone /docker-compose.yml /.env.example /init-databa
 cp .env.example .env
 ```
 
-For a local test the defaults work as-is. For production, set at minimum:
+Users sign in with your OpenID Connect provider (Keycloak, Authentik, Pocket ID...). For production, set at minimum:
 
 ```dotenv
 POSTGRES_PASSWORD='<random 32+ chars>'
-KEYCLOAK_ADMIN_PASSWORD='<random 32+ chars>'
-KEYCLOAK_EXTERNAL_URL=https://auth.your-domain.com   # must match what browsers use
 FRONTEND_URL=https://your-domain.com
+OIDC_ISSUER_URI=https://idp.your-domain.com/...   # exactly the "iss" of your provider's tokens
+OIDC_CLIENT_ID=se2eend                            # public client, PKCE, redirect URI <FRONTEND_URL>/auth/callback
+OIDC_ROLES_CLAIM=groups                           # realm_access.roles for Keycloak
+OIDC_SCOPE=openid profile email offline_access    # offline_access: refresh token (not needed with Keycloak)
 ```
+
+See [Authentication](https://se2eend.github.io/sE2EEnd/deployment/authentication) for provider examples.
+
+For a local test, the defaults work as-is: `compose.yml` still starts a **bundled Keycloak** (users `admin` / `admin` and `demo` / `demo`). It is **deprecated** and leaves `compose.yml` in 2.0, together with the `KEYCLOAK_*` variables.
 
 See the [Environment Variables reference](https://se2eend.github.io/sE2EEnd/docs/deployment/environment-variables) for all options (storage, theming, instance policies).
 
@@ -157,9 +165,28 @@ See the [Environment Variables reference](https://se2eend.github.io/sE2EEnd/docs
 docker compose up -d
 ```
 
-Docker Compose pulls the images and starts PostgreSQL, then Keycloak (which imports the realm on first boot), then the backend and frontend.
+Docker Compose pulls the images and starts PostgreSQL, the bundled Keycloak (which imports its realm on first boot), the backend and the frontend.
 
-> Wait ~30 seconds on first boot for Keycloak to complete the realm import, then open `http://localhost`.
+> With the bundled Keycloak, wait ~30 seconds on first boot for the realm import, then open `http://localhost`.
+
+### Quick start without an identity provider (simple mode)
+
+For a personal instance with a **single administrator** and no identity provider (simple mode).
+
+Requires sE2EEnd 1.6 or later. Until 1.6.0 is released, add `SE2EEND_VERSION=next` to `.env`.
+
+> The `printf` below overwrites `.env`: add the line afterwards, before `docker compose up`, with `echo SE2EEND_VERSION=next >> .env`.
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/sE2EEnd/sE2EEnd/main/compose.simple.yml
+printf 'POSTGRES_PASSWORD=%s\nSIMPLE_AUTH_ADMIN_PASSWORD=%s\nSIMPLE_AUTH_JWT_SECRET=%s\n' \
+  "$(openssl rand -hex 24)" "$(openssl rand -base64 18)" "$(openssl rand -base64 48)" > .env
+docker compose -f compose.simple.yml up -d
+```
+
+Open `http://localhost` and sign in as `admin`, with the password from `.env` (`grep ADMIN_PASSWORD .env`).
+
+> Simple mode is meant for an instance that is **not exposed to the internet** (or behind a VPN): one account only, and anyone can lock it for 15 minutes with failed sign-ins. To use your own OIDC provider instead (Authentik, Pocket ID, ...), see [Authentication](https://se2eend.github.io/sE2EEnd/deployment/authentication).
 
 ### Updating
 
@@ -173,7 +200,7 @@ docker compose pull && docker compose up -d
 |---|---|
 | Frontend | http://localhost |
 | Backend API | http://localhost:8081 |
-| Keycloak | http://localhost:8090 |
+| Bundled Keycloak (deprecated) | http://localhost:8090 |
 
 ---
 
@@ -196,7 +223,7 @@ sE2EEnd/
 │   └── themes/se2eend/       # Custom login theme
 ├── docs/
 │   └── site/                 # Docusaurus documentation site
-└── docker-compose.yml
+└── compose.yml
 ```
 
 ---

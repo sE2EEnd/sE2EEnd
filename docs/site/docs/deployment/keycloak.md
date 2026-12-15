@@ -1,10 +1,15 @@
 ---
-sidebar_position: 3
+sidebar_position: 4
+sidebar_label: Bundled Keycloak (deprecated)
 ---
 
-# Keycloak
+# Bundled Keycloak (deprecated)
 
-sE2EEnd uses Keycloak as its authentication provider (OAuth2 / OIDC). The repository ships a pre-configured realm that is automatically imported on first boot.
+:::warning Deprecated
+The Keycloak bundled in `compose.yml` and its `KEYCLOAK_*` variables are deprecated and will be removed in 2.0. sE2EEnd works with any OpenID Connect provider, Keycloak included: configure yours with the `OIDC_*` variables, see [Authentication](./authentication). This page only covers the bundled instance, kept so that existing setups keep working.
+:::
+
+The default `compose.yml` starts a Keycloak with a pre-configured realm that is automatically imported on first boot.
 
 ## What the realm includes
 
@@ -53,9 +58,9 @@ Users with the `admin` role see the **Admin** menu item in the sidebar and can a
 
 ### Switch to production mode
 
-The default `docker-compose.yml` starts Keycloak with `start-dev`, which is **not suitable for production** — it disables TLS checks, uses an embedded cache, and enables verbose logging.
+The default `compose.yml` starts Keycloak with `start-dev`, which is **not suitable for production** — it disables TLS checks, uses an embedded cache, and enables verbose logging.
 
-For production, replace the command in your `docker-compose.yml`:
+For production, replace the command in your `compose.yml`:
 
 ```yaml
 keycloak:

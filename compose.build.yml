@@ -1,6 +1,6 @@
 # Runs the stack from local sources instead of the published GHCR images:
-#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
-# Images are tagged :local so the ghcr.io tags pulled by docker-compose.yml are never overwritten.
+#   docker compose -f compose.yml -f compose.build.yml up -d --build
+# Images are tagged :local so the ghcr.io tags pulled by compose.yml are never overwritten.
 services:
   backend:
     image: se2eend-backend:local

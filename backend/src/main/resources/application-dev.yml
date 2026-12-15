@@ -1,5 +1,5 @@
 # Local development profile:
-# targets the Keycloak started by docker-compose on localhost:8090. Each value can still be
+# targets the Keycloak started by compose.yml on localhost:8090. Each value can still be
 # overridden with the matching OIDC_* variable.
 auth:
   oidc:

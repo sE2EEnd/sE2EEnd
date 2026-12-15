@@ -1,8 +1,8 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Docker" type="docker-deploy" factoryName="docker-compose.yml" server-name="Docker">
-    <deployment type="docker-compose.yml">
+  <configuration default="false" name="Docker" type="docker-deploy" factoryName="compose.yml" server-name="Docker">
+    <deployment type="compose.yml">
       <settings>
-        <option name="sourceFilePath" value="docker-compose.yml" />
+        <option name="sourceFilePath" value="compose.yml" />
       </settings>
     </deployment>
     <method v="2" />

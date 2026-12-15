@@ -1,0 +1,74 @@
+# sE2EEnd without an identity provider: a single built-in administrator (AUTH_MODE=simple).
+# Standalone file, no Keycloak:
+#   docker compose -f compose.simple.yml up -d
+# From local sources:
+#   docker compose -f compose.simple.yml -f compose.build.yml up -d --build
+# Required in .env: POSTGRES_PASSWORD, SIMPLE_AUTH_ADMIN_PASSWORD, SIMPLE_AUTH_JWT_SECRET
+# (generate the secret with: openssl rand -base64 48).
+# Limits of this mode: see the "Authentication" page of the documentation.
+services:
+  postgres:
+    image: postgres:18.3
+    container_name: postgres-se2eend
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-se2eend}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: se2eend
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-se2eend}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    image: ghcr.io/se2eend/se2eend-backend:${SE2EEND_VERSION:-latest}
+    container_name: backend-se2eend
+    restart: always
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/se2eend
+      DB_USER: ${POSTGRES_USER:-se2eend}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      AUTH_MODE: simple
+      SIMPLE_AUTH_ADMIN_USERNAME: ${SIMPLE_AUTH_ADMIN_USERNAME:-admin}
+      SIMPLE_AUTH_ADMIN_PASSWORD: ${SIMPLE_AUTH_ADMIN_PASSWORD:?set SIMPLE_AUTH_ADMIN_PASSWORD in .env}
+      SIMPLE_AUTH_ADMIN_EMAIL: ${SIMPLE_AUTH_ADMIN_EMAIL:-}
+      SIMPLE_AUTH_ADMIN_USER_ID: ${SIMPLE_AUTH_ADMIN_USER_ID:-}
+      SIMPLE_AUTH_JWT_SECRET: ${SIMPLE_AUTH_JWT_SECRET:?set SIMPLE_AUTH_JWT_SECRET in .env (openssl rand -base64 48)}
+      SIMPLE_AUTH_TOKEN_TTL: ${SIMPLE_AUTH_TOKEN_TTL:-3600}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-local}
+      STORAGE_LOCAL_BASE_DIR: /app/uploads
+      STORAGE_S3_BUCKET: ${STORAGE_S3_BUCKET:-}
+      STORAGE_S3_REGION: ${STORAGE_S3_REGION:-us-east-1}
+      STORAGE_S3_ACCESS_KEY: ${STORAGE_S3_ACCESS_KEY:-}
+      STORAGE_S3_SECRET_KEY: ${STORAGE_S3_SECRET_KEY:-}
+      STORAGE_S3_ENDPOINT: ${STORAGE_S3_ENDPOINT:-}
+      STORAGE_S3_PATH_STYLE: ${STORAGE_S3_PATH_STYLE:-false}
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    image: ghcr.io/se2eend/se2eend-frontend:${SE2EEND_VERSION:-latest}
+    container_name: frontend-se2eend
+    restart: always
+    ports:
+      - "80:80"
+    environment:
+      AUTH_MODE: simple
+      # Override if backend is not reachable as "backend" on port 8081 (e.g. Podman, custom network)
+      BACKEND_URL: ${BACKEND_URL:-http://backend:8081}
+    depends_on:
+      - backend
+
+# Same volumes as compose.yml: switching between the two files keeps the data.
+volumes:
+  postgres_data:
+    name: se2eend_data
+  uploads_data:
+    name: se2eend_uploads
