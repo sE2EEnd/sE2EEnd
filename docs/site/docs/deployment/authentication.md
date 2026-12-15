@@ -96,7 +96,9 @@ Same parameters: issuer, public client with PKCE, redirect URI, roles claim in t
 
 ## Simple mode
 
-One built-in administrator, no identity provider. Use the dedicated Compose file:
+One built-in administrator, no identity provider. Use the dedicated Compose file.
+
+Requires sE2EEnd 1.6 or later. Until 1.6.0 is released, add `SE2EEND_VERSION=next` to `.env` (after the `printf` below, which overwrites the file: `echo SE2EEND_VERSION=next >> .env`). `SE2EEND_VERSION` selects the tag of the sE2EEnd images: `latest` by default, `next` for the latest release candidate, or a precise version such as `1.6.0`.
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/sE2EEnd/sE2EEnd/main/compose.simple.yml
@@ -116,6 +118,7 @@ Sign in at `http://localhost` with `admin` and the password from `.env` (`grep A
 | `SIMPLE_AUTH_ADMIN_EMAIL` | No | `admin@se2eend.local` | Shown on the profile page |
 | `SIMPLE_AUTH_ADMIN_USER_ID` | No | derived from the username | Fixed UUID of the administrator. Changing the username without it changes the id, and hides the transfer history. |
 | `SIMPLE_AUTH_TOKEN_TTL` | No | `3600` | Token lifetime, in seconds |
+| `SE2EEND_VERSION` | No | `latest` | Tag of the sE2EEnd images (`next`, `1.6.0`...) |
 
 The backend refuses to start if a required value is missing or too short, and says which one.
 

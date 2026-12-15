@@ -10,6 +10,12 @@ All configuration is done through environment variables, typically via a `.env` 
 cp .env.example .env
 ```
 
+## Images
+
+| Variable | Default | Description |
+|---|---|---|
+| `SE2EEND_VERSION` | `latest` | Tag of the sE2EEnd images (backend and frontend) in `compose.yml` and `compose.simple.yml`: `latest`, `next` (the latest release candidate) or a precise version such as `1.6.0`. Ignored with `compose.build.yml`, which builds `:local` images. |
+
 ## Database
 
 | Variable | Default | Description |

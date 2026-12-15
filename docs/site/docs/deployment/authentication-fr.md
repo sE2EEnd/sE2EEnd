@@ -96,7 +96,9 @@ Mêmes paramètres : issuer, client public avec PKCE, redirect URI, claim des r�
 
 ## Mode simple
 
-Un administrateur intégré, sans fournisseur d'identité. Utilisez le fichier Compose dédié :
+Un administrateur intégré, sans fournisseur d'identité. Utilisez le fichier Compose dédié.
+
+Nécessite sE2EEnd 1.6 ou plus. Tant que la 1.6.0 n'est pas sortie, ajoutez `SE2EEND_VERSION=next` au `.env` (après le `printf` ci-dessous, qui écrase le fichier : `echo SE2EEND_VERSION=next >> .env`). `SE2EEND_VERSION` choisit le tag des images sE2EEnd : `latest` par défaut, `next` pour la dernière release candidate, ou une version précise comme `1.6.0`.
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/sE2EEnd/sE2EEnd/main/compose.simple.yml
@@ -116,6 +118,7 @@ Connectez-vous sur `http://localhost` avec `admin` et le mot de passe du `.env` 
 | `SIMPLE_AUTH_ADMIN_EMAIL` | Non | `admin@se2eend.local` | Affiché sur la page de profil |
 | `SIMPLE_AUTH_ADMIN_USER_ID` | Non | dérivé du username | UUID fixe de l'administrateur. Sans lui, changer de username change l'identifiant et masque l'historique des envois. |
 | `SIMPLE_AUTH_TOKEN_TTL` | Non | `3600` | Durée de vie d'un token, en secondes |
+| `SE2EEND_VERSION` | Non | `latest` | Tag des images sE2EEnd (`next`, `1.6.0`...) |
 
 Le backend refuse de démarrer si une valeur obligatoire manque ou est trop courte, et dit laquelle.
 

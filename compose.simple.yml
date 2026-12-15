@@ -24,7 +24,7 @@ services:
       retries: 10
 
   backend:
-    image: ghcr.io/se2eend/se2eend-backend:latest
+    image: ghcr.io/se2eend/se2eend-backend:${SE2EEND_VERSION:-latest}
     container_name: backend-se2eend
     restart: always
     environment:
@@ -54,7 +54,7 @@ services:
         condition: service_healthy
 
   frontend:
-    image: ghcr.io/se2eend/se2eend-frontend:latest
+    image: ghcr.io/se2eend/se2eend-frontend:${SE2EEND_VERSION:-latest}
     container_name: frontend-se2eend
     restart: always
     ports:

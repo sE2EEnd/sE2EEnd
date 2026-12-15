@@ -171,7 +171,11 @@ Docker Compose pulls the images and starts PostgreSQL, the bundled Keycloak (whi
 
 ### Quick start without an identity provider (simple mode)
 
-For a personal instance with a **single administrator** and no identity provider (simple mode):
+For a personal instance with a **single administrator** and no identity provider (simple mode).
+
+Requires sE2EEnd 1.6 or later. Until 1.6.0 is released, add `SE2EEND_VERSION=next` to `.env`.
+
+> The `printf` below overwrites `.env`: add the line afterwards, before `docker compose up`, with `echo SE2EEND_VERSION=next >> .env`.
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/sE2EEnd/sE2EEnd/main/compose.simple.yml
