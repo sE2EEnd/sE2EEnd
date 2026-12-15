@@ -3,6 +3,7 @@ package fr.se2eend.backend.service;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.nimbusds.jose.proc.SecurityContext;
 import fr.se2eend.backend.config.AuthMode;
+import fr.se2eend.backend.config.ConditionalOnAuthMode;
 import fr.se2eend.backend.config.SimpleAuthSettings;
 import fr.se2eend.backend.dto.AuthUserDto;
 import fr.se2eend.backend.dto.LoginResponseDto;
@@ -10,7 +11,6 @@ import fr.se2eend.backend.exception.InvalidCredentialsException;
 import fr.se2eend.backend.exception.SendRateLimitedException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -38,7 +38,7 @@ import java.util.UUID;
  */
 @Slf4j
 @Service
-@ConditionalOnProperty(name = AuthMode.PROPERTY, havingValue = "simple")
+@ConditionalOnAuthMode(AuthMode.SIMPLE)
 public class SimpleAuthService {
 
     private static final String CLAIM_AUTH_TIME = "auth_time";

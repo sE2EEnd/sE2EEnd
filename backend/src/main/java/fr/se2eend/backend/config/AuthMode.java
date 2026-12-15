@@ -1,5 +1,7 @@
 package fr.se2eend.backend.config;
 
+import org.springframework.core.env.PropertyResolver;
+
 import java.util.Locale;
 
 /**
@@ -13,6 +15,11 @@ public enum AuthMode {
 
     /** Property holding the mode. */
     public static final String PROPERTY = "auth.mode";
+
+    /** Mode configured in the environment: the single rule shared by SecurityConfig and @ConditionalOnAuthMode. */
+    public static AuthMode from(PropertyResolver environment) {
+        return parse(environment.getProperty(PROPERTY));
+    }
 
     public static AuthMode parse(String value) {
         if (value == null || value.isBlank()) {

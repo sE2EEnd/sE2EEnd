@@ -10,6 +10,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -39,9 +40,8 @@ public class SecurityConfig {
     private final AuthMode authMode;
     private final ObjectProvider<OidcSettings> oidcSettings;
 
-    public SecurityConfig(@Value("${" + AuthMode.PROPERTY + ":oidc}") String authMode,
-                          ObjectProvider<OidcSettings> oidcSettings) {
-        this.authMode = AuthMode.parse(authMode);
+    public SecurityConfig(Environment environment, ObjectProvider<OidcSettings> oidcSettings) {
+        this.authMode = AuthMode.from(environment);
         this.oidcSettings = oidcSettings;
     }
 

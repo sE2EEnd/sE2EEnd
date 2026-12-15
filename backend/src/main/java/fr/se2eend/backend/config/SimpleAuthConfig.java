@@ -1,7 +1,6 @@
 package fr.se2eend.backend.config;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,7 +21,7 @@ import java.util.Objects;
  */
 @Slf4j
 @Configuration
-@ConditionalOnProperty(name = AuthMode.PROPERTY, havingValue = "simple")
+@ConditionalOnAuthMode(AuthMode.SIMPLE)
 public class SimpleAuthConfig {
 
     @Bean

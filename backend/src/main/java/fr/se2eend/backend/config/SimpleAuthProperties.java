@@ -2,7 +2,6 @@ package fr.se2eend.backend.config;
 
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
@@ -16,7 +15,7 @@ import org.springframework.context.annotation.Configuration;
 @Setter
 @Configuration
 @ConfigurationProperties(prefix = "auth.simple")
-@ConditionalOnProperty(name = AuthMode.PROPERTY, havingValue = "simple")
+@ConditionalOnAuthMode(AuthMode.SIMPLE)
 public class SimpleAuthProperties {
 
     private String adminUsername;

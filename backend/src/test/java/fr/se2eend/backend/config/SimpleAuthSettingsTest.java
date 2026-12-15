@@ -92,6 +92,8 @@ class SimpleAuthSettingsTest {
         assertThat(AuthMode.parse("OIDC")).isEqualTo(AuthMode.OIDC);
         assertThatThrownBy(() -> AuthMode.parse("keycloak")).hasMessageContaining("Invalid AUTH_MODE 'keycloak'");
         assertThat(AuthMode.parse("Simple")).isEqualTo(AuthMode.SIMPLE);
+        assertThat(AuthMode.parse(" Simple ")).isEqualTo(AuthMode.SIMPLE);
+        assertThat(AuthMode.parse("  ")).isEqualTo(AuthMode.OIDC);
         assertThatThrownBy(() -> AuthMode.parse("local")).hasMessageContaining("Invalid AUTH_MODE 'local'");
     }
 }

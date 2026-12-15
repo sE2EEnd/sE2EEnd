@@ -1,6 +1,5 @@
 package fr.se2eend.backend.config;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -13,7 +12,7 @@ import org.springframework.security.oauth2.jwt.JwtException;
  */
 @Configuration
 @Profile("test")
-@ConditionalOnProperty(name = AuthMode.PROPERTY, havingValue = "oidc", matchIfMissing = true)
+@ConditionalOnAuthMode(AuthMode.OIDC)
 public class TestSecurityConfig {
 
     @Bean

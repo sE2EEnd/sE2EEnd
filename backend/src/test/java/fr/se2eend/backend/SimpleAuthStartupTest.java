@@ -13,9 +13,14 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 class SimpleAuthStartupTest {
 
     private static ConfigurableApplicationContext start(String... args) {
+        // Own in-memory database: closing this context drops its schema (create-drop), which must
+        // not affect the shared database of the cached test contexts.
+        String[] withDb = java.util.Arrays.copyOf(args, args.length + 1);
+        withDb[args.length] = "--spring.datasource.url=jdbc:h2:mem:" + java.util.UUID.randomUUID()
+                + ";DB_CLOSE_DELAY=-1;MODE=PostgreSQL;NON_KEYWORDS=KEY";
         return new SpringApplicationBuilder(SE2EEndApplication.class)
                 .profiles("test")
-                .run(args);
+                .run(withDb);
     }
 
     @Test

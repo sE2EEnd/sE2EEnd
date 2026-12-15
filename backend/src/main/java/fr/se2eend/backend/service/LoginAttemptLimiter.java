@@ -1,9 +1,9 @@
 package fr.se2eend.backend.service;
 
 import fr.se2eend.backend.config.AuthMode;
+import fr.se2eend.backend.config.ConditionalOnAuthMode;
 import fr.se2eend.backend.config.SimpleAuthProperties;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
@@ -15,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * client address.
  */
 @Component
-@ConditionalOnProperty(name = AuthMode.PROPERTY, havingValue = "simple")
+@ConditionalOnAuthMode(AuthMode.SIMPLE)
 public class LoginAttemptLimiter {
 
     private static final int PURGE_THRESHOLD = 10_000;
