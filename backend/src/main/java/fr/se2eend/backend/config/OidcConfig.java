@@ -18,6 +18,7 @@ import org.springframework.security.oauth2.jwt.SupplierJwtDecoder;
  */
 @Slf4j
 @Configuration
+@ConditionalOnAuthMode(AuthMode.OIDC)
 public class OidcConfig {
 
     @Bean

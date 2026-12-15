@@ -1,6 +1,7 @@
 package fr.se2eend.backend.config;
 
 import fr.se2eend.backend.service.InstanceSettingsService;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authorization.AuthorizationDecision;
@@ -9,6 +10,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -31,14 +33,15 @@ import java.util.List;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
-    // TODO revoir la sécurité du backend
 
     @Value("${security.frontend-url}")
     private String frontendUrls;
 
-    private final OidcSettings oidcSettings;
+    private final AuthMode authMode;
+    private final ObjectProvider<OidcSettings> oidcSettings;
 
-    public SecurityConfig(OidcSettings oidcSettings) {
+    public SecurityConfig(Environment environment, ObjectProvider<OidcSettings> oidcSettings) {
+        this.authMode = AuthMode.from(environment);
         this.oidcSettings = oidcSettings;
     }
 
@@ -53,17 +56,20 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/v1/sends/*/download").access(authIfRequired(instanceSettings))
-                        .requestMatchers(HttpMethod.POST, "/api/v1/sends/*/destroy").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/sends/history").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/sends/*").access(authIfRequired(instanceSettings))
-                        .requestMatchers(HttpMethod.GET, "/api/v1/config/theme").permitAll()
-                        .anyRequest().authenticated()
-                )
+                .authorizeHttpRequests(auth -> {
+                    if (authMode == AuthMode.SIMPLE) {
+                        auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll();
+                    }
+                    auth
+                            .requestMatchers(HttpMethod.GET, "/api/v1/sends/*/download").access(authIfRequired(instanceSettings))
+                            .requestMatchers(HttpMethod.POST, "/api/v1/sends/*/destroy").permitAll()
+                            .requestMatchers(HttpMethod.GET, "/api/v1/sends/history").authenticated()
+                            .requestMatchers(HttpMethod.GET, "/api/v1/sends/*").access(authIfRequired(instanceSettings))
+                            .requestMatchers(HttpMethod.GET, "/api/v1/config/theme").permitAll()
+                            .anyRequest().authenticated();
+                })
                 .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(new OidcJwtAuthenticationConverter(
-                                oidcSettings.rolesClaim(), oidcSettings.adminRole())))
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
                 )
                 .headers(headers -> headers
                         .contentSecurityPolicy(csp -> csp
@@ -72,7 +78,7 @@ public class SecurityConfig {
                                         "script-src 'self'; " +
                                         "style-src 'self' 'unsafe-inline'; " +
                                         "img-src 'self' data: https:; " +
-                                        "connect-src 'self' " + originOf(oidcSettings.issuerUri()) + "; " +
+                                        "connect-src " + connectSrc() + "; " +
                                         "frame-ancestors 'none'; " +
                                         "base-uri 'self'; " +
                                         "form-action 'self'"
@@ -86,6 +92,30 @@ public class SecurityConfig {
                 );
 
         return http.build();
+    }
+
+    /**
+     * In simple mode, roles are always read from {@code realm_access.roles} with admin role
+     * {@code admin}, the format of the tokens the backend issues, whatever {@code OIDC_ROLES_CLAIM}
+     * and {@code OIDC_ADMIN_ROLE} say.
+     */
+    private OidcJwtAuthenticationConverter jwtAuthenticationConverter() {
+        if (authMode == AuthMode.SIMPLE) {
+            return new OidcJwtAuthenticationConverter(SimpleAuthSettings.ROLES_CLAIM, SimpleAuthSettings.ADMIN_ROLE);
+        }
+        OidcSettings settings = oidcSettings.getObject();
+        return new OidcJwtAuthenticationConverter(settings.rolesClaim(), settings.adminRole());
+    }
+
+    /**
+     * Sources the browser may connect to: the identity provider in OIDC mode, only the
+     * application itself in simple mode (login goes through the backend, same origin).
+     */
+    private String connectSrc() {
+        if (authMode == AuthMode.SIMPLE) {
+            return "'self'";
+        }
+        return "'self' " + originOf(oidcSettings.getObject().issuerUri());
     }
 
     /**

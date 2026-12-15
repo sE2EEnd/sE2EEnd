@@ -46,8 +46,19 @@ app:
 security:
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
 
-# Authentication: any OpenID Connect provider.
+# Authentication mode: 'oidc' (default, any OpenID Connect provider) or 'simple'
+# (a single built-in administrator, no identity provider).
 auth:
+  mode: ${AUTH_MODE:oidc}
+  # Simple mode only (AUTH_MODE=simple).
+  simple:
+    admin-username: ${SIMPLE_AUTH_ADMIN_USERNAME:admin}
+    admin-password: ${SIMPLE_AUTH_ADMIN_PASSWORD:}   # required
+    admin-email: ${SIMPLE_AUTH_ADMIN_EMAIL:admin@se2eend.local}
+    admin-user-id: ${SIMPLE_AUTH_ADMIN_USER_ID:}     # stable UUID, derived from the username if empty
+    jwt-secret: ${SIMPLE_AUTH_JWT_SECRET:}           # HS256, at least 32 bytes, required
+    token-ttl-seconds: ${SIMPLE_AUTH_TOKEN_TTL:3600}
+  # OIDC mode only (AUTH_MODE=oidc).
   oidc:
     issuer-uri: ${OIDC_ISSUER_URI:}
     jwk-set-uri: ${OIDC_JWK_SET_URI:}

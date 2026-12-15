@@ -7,8 +7,12 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 
+/**
+ * Stub decoder for OIDC-mode tests. Simple-mode tests use the real HS256 decoder instead.
+ */
 @Configuration
 @Profile("test")
+@ConditionalOnAuthMode(AuthMode.OIDC)
 public class TestSecurityConfig {
 
     @Bean
