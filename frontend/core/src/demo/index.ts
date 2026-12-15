@@ -1,9 +1,9 @@
-import type Keycloak from 'keycloak-js';
+import type { AuthClient } from '@/auth/types';
 
 export const isDemo = import.meta.env.VITE_DEMO_MODE === 'true';
 
-export async function installDemo(): Promise<Keycloak> {
-  const { demoKeycloak } = await import('./keycloak');
+export async function installDemo(): Promise<AuthClient> {
+  const { demoAuthClient } = await import('./auth');
   const { installDemoAdapter } = await import('./adapter');
   const { installDemoFetch } = await import('./fetch');
   const { runSeedIfNeeded } = await import('./seed');
@@ -12,5 +12,5 @@ export async function installDemo(): Promise<Keycloak> {
   installDemoFetch();
   await runSeedIfNeeded();
 
-  return demoKeycloak;
+  return demoAuthClient;
 }

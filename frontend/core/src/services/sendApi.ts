@@ -1,5 +1,5 @@
 import api from './http';
-import keycloak from '../keycloak';
+import { getAccessToken } from '@/auth';
 
 export interface SendCreateRequest {
   name?: string;
@@ -129,7 +129,8 @@ export const sendApi = {
   ): Promise<{ stream: ReadableStream<Uint8Array>; encryptedSize?: number }> => {
     const baseURL = window.__config.apiUrl || '/api/v1';
     const headers: Record<string, string> = {};
-    if (keycloak.token) headers.Authorization = `Bearer ${keycloak.token}`;
+    const token = await getAccessToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
     if (password) headers['X-Send-Password'] = password;
 
     const response = await fetch(`${baseURL}/sends/${accessId}/download`, { headers });

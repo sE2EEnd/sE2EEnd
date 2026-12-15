@@ -411,5 +411,9 @@
         "description": "Votre tableau de bord affiche désormais vos envois terminés et la raison : expiré, révoqué, limite de téléchargements atteinte ou supprimé."
       }
     }
+  },
+  "auth": {
+    "signInFailed": "La connexion a échoué. Veuillez réessayer.",
+    "retry": "Se connecter"
   }
 }

@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { useKeycloak } from '@react-keycloak/web';
+import { useAuth } from '@/auth';
 import { useTranslation } from 'react-i18next';
 import { Trash2, Loader2, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
@@ -17,7 +17,7 @@ import type { SendWithDecryptedNames } from './types';
 
 export default function DashboardPage() {
   const { t } = useTranslation();
-  const { keycloak } = useKeycloak();
+  const { user } = useAuth();
   const [deleteError, setDeleteError] = useState('');
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [sendToDelete, setSendToDelete] = useState<string | null>(null);
@@ -25,9 +25,7 @@ export default function DashboardPage() {
   const [currentPage, setCurrentPage] = useState(0);
   const [historyReloadToken, setHistoryReloadToken] = useState(0);
 
-  const username = (keycloak.tokenParsed?.given_name as string | undefined)
-    || (keycloak.tokenParsed?.preferred_username as string | undefined)
-    || '';
+  const username = user?.givenName || user?.username || '';
 
   const fetchSends = useCallback(async (): Promise<SendWithDecryptedNames[]> => {
     const response = await sendApi.getAllSends();

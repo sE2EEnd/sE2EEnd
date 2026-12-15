@@ -411,5 +411,9 @@
         "description": "Your dashboard now shows your finished sends and why they ended: expired, revoked, download limit reached or deleted."
       }
     }
+  },
+  "auth": {
+    "signInFailed": "Sign-in failed. Please try again.",
+    "retry": "Sign in"
   }
 }

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import keycloak from '../keycloak';
+import { getAccessToken } from '@/auth';
 
 const api = axios.create({
   baseURL: window.__config.apiUrl || '/api/v1',
@@ -9,9 +9,10 @@ const api = axios.create({
 });
 
 api.interceptors.request.use(
-  (config) => {
-    if (keycloak.token) {
-      config.headers.Authorization = `Bearer ${keycloak.token}`;
+  async (config) => {
+    const token = await getAccessToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },

@@ -1,41 +1,38 @@
 import './i18n.ts';
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ReactKeycloakProvider } from '@react-keycloak/web'
 import './index.css'
 import App from './App.tsx'
-import keycloak from './keycloak'
 import { registerStreamingServiceWorker } from './lib/streamDownload'
-import type Keycloak from 'keycloak-js'
+import { AuthProvider, setAuthClient, type AuthClient } from './auth'
+import { config, resolveAuthConfig } from './config'
 
 registerStreamingServiceWorker()
 
-const keycloakProviderInitConfig = {
-  onLoad: 'check-sso',
-  checkLoginIframe: false,
-  pkceMethod: 'S256' as const,
-};
-
-async function boot() {
-  let activeKeycloak: Keycloak = keycloak;
-
+async function createAuthClient(): Promise<AuthClient> {
   if (import.meta.env.VITE_DEMO_MODE === 'true') {
     const { installDemo } = await import('./demo');
-    activeKeycloak = await installDemo();
+    return installDemo();
   }
+  const { OidcAuthClient } = await import('./auth/OidcAuthClient');
+  return new OidcAuthClient(resolveAuthConfig(config));
+}
+
+async function boot() {
+  const authClient = await createAuthClient();
+  setAuthClient(authClient);
 
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <ReactKeycloakProvider
-        authClient={activeKeycloak}
-        initOptions={keycloakProviderInitConfig}
-      >
+      <AuthProvider client={authClient}>
         <App />
-      </ReactKeycloakProvider>
+      </AuthProvider>
     </StrictMode>,
   )
+
+  await authClient.init();
 }
 
 boot().catch((err) => {
-  console.error('[boot] Fatal error during demo initialization:', err);
+  console.error('[boot] Fatal error during initialization:', err);
 });

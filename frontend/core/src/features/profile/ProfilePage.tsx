@@ -1,4 +1,4 @@
-import { useKeycloak } from '@react-keycloak/web';
+import { useAuth } from '@/auth';
 import { useTranslation } from 'react-i18next';
 import { User, Mail, ShieldCheck, Clock, UserCircle } from 'lucide-react';
 import { cn } from '@/lib/utils.ts';
@@ -7,18 +7,18 @@ import PageHeader from '@/components/PageHeader';
 import SectionHeader from '@/components/SectionHeader';
 
 export default function ProfilePage() {
-  const { keycloak } = useKeycloak();
+  const { user } = useAuth();
   const { t } = useTranslation();
 
   const userInfo = [
     {
       label: 'profile.username',
-      value: keycloak.tokenParsed?.preferred_username || t('profile.notAvailable'),
+      value: user?.username || t('profile.notAvailable'),
       icon: User,
     },
     {
       label: 'profile.email',
-      value: keycloak.tokenParsed?.email || t('profile.notAvailable'),
+      value: user?.email || t('profile.notAvailable'),
       icon: Mail,
     },
   ];
@@ -66,14 +66,14 @@ export default function ProfilePage() {
                 </p>
                 <p className={cn(
                   "text-sm font-bold",
-                  keycloak.tokenParsed?.email_verified ? 'text-green-600' : 'text-orange-600'
+                  user?.emailVerified ? 'text-green-600' : 'text-orange-600'
                 )}>
-                  {keycloak.tokenParsed?.email_verified ? t('profile.yes') : t('profile.no')}
+                  {user?.emailVerified ? t('profile.yes') : t('profile.no')}
                 </p>
               </div>
 
               {/* Session Info */}
-              {keycloak.tokenParsed?.auth_time && (
+              {user?.authTime && (
                 <div className="p-4 bg-gray-50 dark:bg-gray-700/50 rounded-2xl border border-gray-100 dark:border-gray-700">
                   <div className="flex items-center gap-2 text-gray-400 dark:text-gray-500 mb-1">
                     <Clock className="w-3 h-3" />
@@ -82,7 +82,7 @@ export default function ProfilePage() {
                     </p>
                   </div>
                   <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
-                    {new Date((keycloak.tokenParsed.auth_time as number) * 1000).toLocaleString()}
+                    {new Date(user.authTime * 1000).toLocaleString()}
                   </p>
                 </div>
               )}
