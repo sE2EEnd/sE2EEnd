@@ -20,3 +20,8 @@ spring:
 cleanup:
   scheduler:
     enabled: false
+auth:
+  oidc:
+    issuer-uri: http://localhost:8090/realms/se2eend
+    jwk-set-uri: http://localhost:8090/realms/se2eend/protocol/openid-connect/certs
+    roles-claim: realm_access.roles

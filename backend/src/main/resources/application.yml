@@ -26,13 +26,6 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          issuer-uri: ${KEYCLOAK_EXTERNAL_URL:${KEYCLOAK_URL:http://localhost:8090}}/realms/${KEYCLOAK_REALM:se2eend}
-          jwk-set-uri: ${KEYCLOAK_URL:http://localhost:8090}/realms/${KEYCLOAK_REALM:se2eend}/protocol/openid-connect/certs
-
 server:
   port: 8081
   # Resolve client IP from X-Forwarded-For, honoured only from trusted (private-range) proxies
@@ -52,7 +45,19 @@ app:
 # Security
 security:
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
-  keycloak-url: ${KEYCLOAK_URL:http://localhost:8090}
+
+# Authentication: any OpenID Connect provider.
+auth:
+  oidc:
+    issuer-uri: ${OIDC_ISSUER_URI:}
+    jwk-set-uri: ${OIDC_JWK_SET_URI:}
+    roles-claim: ${OIDC_ROLES_CLAIM:}
+    admin-role: ${OIDC_ADMIN_ROLE:admin}
+  # Deprecated compatibility alias, only used when OIDC_ISSUER_URI is not set. Removed in 2.0.
+  legacy-keycloak:
+    url: ${KEYCLOAK_URL:}
+    external-url: ${KEYCLOAK_EXTERNAL_URL:}
+    realm: ${KEYCLOAK_REALM:}
 
 # Storage
 storage:
