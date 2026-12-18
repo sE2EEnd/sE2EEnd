@@ -8,7 +8,7 @@
 # Limits of this mode: see the "Authentication" page of the documentation.
 services:
   postgres:
-    image: postgres:18.3
+    image: postgres:19.0
     container_name: postgres-se2eend
     restart: always
     environment:
