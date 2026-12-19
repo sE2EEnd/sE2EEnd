@@ -61,8 +61,8 @@ export default function SettingsPanel({ initialSettings }: SettingsPanelProps) {
       <SectionHeader label={t('admin.settings.title')} icon={<ShieldCheck className="w-4 h-4" />} />
       <div className="flex flex-col gap-4">
         {/* Toggle: require auth for download */}
-        <Card className="p-6 flex items-center justify-between group hover:shadow-md transition-all">
-          <div>
+        <Card className="p-6 flex items-center justify-between gap-4 group hover:shadow-md transition-all">
+          <div className="min-w-0 flex-1">
             <p className="text-base font-semibold text-gray-900 dark:text-gray-100">{t('admin.settings.requireAuthForDownload')}</p>
             <p className="text-sm text-gray-500 dark:text-gray-400">{t('admin.settings.requireAuthForDownloadDesc')}</p>
           </div>
@@ -70,7 +70,7 @@ export default function SettingsPanel({ initialSettings }: SettingsPanelProps) {
             onClick={() => setPendingSetting('require_auth_for_download', getBoolSetting('require_auth_for_download') === 'true' ? 'false' : 'true')}
             disabled={settingsLoading}
             className={cn(
-              'relative inline-flex h-8 w-14 items-center rounded-full transition-colors focus:outline-none disabled:opacity-50',
+              'relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none disabled:opacity-50',
               getBoolSetting('require_auth_for_download') === 'true' ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-600'
             )}
           >
@@ -82,8 +82,8 @@ export default function SettingsPanel({ initialSettings }: SettingsPanelProps) {
         </Card>
 
         {/* Toggle: require send password */}
-        <Card className="p-6 flex items-center justify-between group hover:shadow-md transition-all">
-          <div>
+        <Card className="p-6 flex items-center justify-between gap-4 group hover:shadow-md transition-all">
+          <div className="min-w-0 flex-1">
             <p className="text-base font-semibold text-gray-900 dark:text-gray-100">{t('admin.settings.requireSendPassword')}</p>
             <p className="text-sm text-gray-500 dark:text-gray-400">{t('admin.settings.requireSendPasswordDesc')}</p>
           </div>
@@ -91,7 +91,7 @@ export default function SettingsPanel({ initialSettings }: SettingsPanelProps) {
             onClick={() => setPendingSetting('require_send_password', getBoolSetting('require_send_password', 'false') === 'true' ? 'false' : 'true')}
             disabled={settingsLoading}
             className={cn(
-              'relative inline-flex h-8 w-14 items-center rounded-full transition-colors focus:outline-none disabled:opacity-50',
+              'relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none disabled:opacity-50',
               getBoolSetting('require_send_password', 'false') === 'true' ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-600'
             )}
           >
@@ -103,8 +103,8 @@ export default function SettingsPanel({ initialSettings }: SettingsPanelProps) {
         </Card>
 
         {/* Toggle: allow recipients to destroy sends */}
-        <Card className="p-6 flex items-center justify-between group hover:shadow-md transition-all">
-          <div>
+        <Card className="p-6 flex items-center justify-between gap-4 group hover:shadow-md transition-all">
+          <div className="min-w-0 flex-1">
             <p className="text-base font-semibold text-gray-900 dark:text-gray-100">{t('admin.settings.allowRecipientDestroy')}</p>
             <p className="text-sm text-gray-500 dark:text-gray-400">{t('admin.settings.allowRecipientDestroyDesc')}</p>
           </div>
@@ -112,7 +112,7 @@ export default function SettingsPanel({ initialSettings }: SettingsPanelProps) {
             onClick={() => setPendingSetting('allow_recipient_destroy', getBoolSetting('allow_recipient_destroy') === 'true' ? 'false' : 'true')}
             disabled={settingsLoading}
             className={cn(
-              'relative inline-flex h-8 w-14 items-center rounded-full transition-colors focus:outline-none disabled:opacity-50',
+              'relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors focus:outline-none disabled:opacity-50',
               getBoolSetting('allow_recipient_destroy') === 'true' ? 'bg-primary' : 'bg-gray-200 dark:bg-gray-600'
             )}
           >
@@ -146,7 +146,7 @@ export default function SettingsPanel({ initialSettings }: SettingsPanelProps) {
                 }}
                 disabled={settingsLoading}
                 className={cn(
-                  'px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors disabled:opacity-50',
+                  'px-3 py-2.5 sm:py-1.5 rounded-lg text-xs font-semibold border transition-colors disabled:opacity-50',
                   maxUploadInput === String(preset.mb)
                     ? 'bg-primary text-white border-primary'
                     : 'bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:border-primary/40 hover:text-primary'
@@ -156,7 +156,7 @@ export default function SettingsPanel({ initialSettings }: SettingsPanelProps) {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
             <Input
               type="number"
               min="0"
@@ -171,9 +171,9 @@ export default function SettingsPanel({ initialSettings }: SettingsPanelProps) {
               }}
               disabled={settingsLoading}
               placeholder="2048"
-              className="flex-1"
+              className="w-full sm:flex-1"
             />
-            <span className="text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap">{t('admin.settings.maxUploadSizeUnit')}</span>
+            <span className="text-xs text-gray-400 dark:text-gray-500 sm:whitespace-nowrap">{t('admin.settings.maxUploadSizeUnit')}</span>
           </div>
         </Card>
 
@@ -194,7 +194,7 @@ export default function SettingsPanel({ initialSettings }: SettingsPanelProps) {
                 onClick={() => { setCronInput(preset.value); setPendingSetting('cleanup_cron', preset.value); }}
                 disabled={settingsLoading}
                 className={cn(
-                  'px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors disabled:opacity-50',
+                  'px-3 py-2.5 sm:py-1.5 rounded-lg text-xs font-semibold border transition-colors disabled:opacity-50',
                   cronInput === preset.value
                     ? 'bg-primary text-white border-primary'
                     : 'bg-white dark:bg-gray-700 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-600 hover:border-primary/40 hover:text-primary'
@@ -204,16 +204,16 @@ export default function SettingsPanel({ initialSettings }: SettingsPanelProps) {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
             <Input
               type="text"
               value={cronInput}
               onChange={(e) => { setCronInput(e.target.value); setPendingSetting('cleanup_cron', e.target.value); }}
               disabled={settingsLoading}
               placeholder="0 0 2 * * *"
-              className="flex-1 font-mono"
+              className="w-full sm:flex-1 font-mono"
             />
-            <span className="text-xs text-gray-400 dark:text-gray-500 whitespace-nowrap">{t('admin.settings.cleanupCronHint')}</span>
+            <span className="text-xs text-gray-400 dark:text-gray-500 sm:whitespace-nowrap">{t('admin.settings.cleanupCronHint')}</span>
           </div>
         </Card>
       </div>
