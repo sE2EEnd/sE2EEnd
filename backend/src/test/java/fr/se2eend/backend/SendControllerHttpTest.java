@@ -1,6 +1,6 @@
 package fr.se2eend.backend;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import fr.se2eend.backend.dto.SendRequestDto;
 import fr.se2eend.backend.model.enums.SendType;
 import fr.se2eend.backend.repository.DeletedSendRepository;
