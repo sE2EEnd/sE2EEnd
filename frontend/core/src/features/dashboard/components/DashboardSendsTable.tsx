@@ -39,14 +39,14 @@ export default function DashboardSendsTable({
 
   return (
     <Card className="overflow-hidden">
-      <div className="px-6 py-5 border-b border-gray-50 dark:border-gray-700 flex items-center justify-between">
+      <div className="px-4 sm:px-6 py-5 border-b border-gray-50 dark:border-gray-700 flex items-center justify-between">
         <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">{t('dashboard.myTransfers')}</h2>
         <button
           onClick={onRefresh}
           disabled={refreshing}
           title={t('dashboard.refresh')}
           aria-label={t('dashboard.refresh')}
-          className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors disabled:opacity-60"
+          className="p-2.5 sm:p-1.5 -m-1 sm:m-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors disabled:opacity-60"
         >
           <RefreshCw className={cn('w-4 h-4', refreshing && 'animate-spin')} />
         </button>
@@ -72,7 +72,7 @@ export default function DashboardSendsTable({
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-50 dark:border-gray-700">
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                <th className="px-3 sm:px-6 py-4 text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
                   <div className="flex items-center gap-2">
                     {t('dashboard.sendName')}
                     <Tooltip>
@@ -85,10 +85,10 @@ export default function DashboardSendsTable({
                     </Tooltip>
                   </div>
                 </th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">{t('dashboard.status')}</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider hidden sm:table-cell">{t('dashboard.downloads')}</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider hidden lg:table-cell">{t('dashboard.expires')}</th>
-                <th className="px-6 py-4 text-right text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">{t('dashboard.actions')}</th>
+                <th className="px-3 sm:px-6 py-4 text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider hidden sm:table-cell">{t('dashboard.status')}</th>
+                <th className="px-3 sm:px-6 py-4 text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider hidden sm:table-cell">{t('dashboard.downloads')}</th>
+                <th className="px-3 sm:px-6 py-4 text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider hidden lg:table-cell">{t('dashboard.expires')}</th>
+                <th className="px-3 sm:px-6 py-4 text-right text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">{t('dashboard.actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50 dark:divide-gray-700">
@@ -100,8 +100,8 @@ export default function DashboardSendsTable({
 
                 return (
                   <tr key={send.id} className="group hover:bg-gray-50/50 dark:hover:bg-gray-700/50 transition-colors">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-1.5 min-w-0 max-w-[240px]">
+                    <td className="px-3 sm:px-6 py-4">
+                      <div className="flex items-center gap-1.5 min-w-0 max-w-[140px] sm:max-w-[240px]">
                         <span className={cn(
                           'text-sm font-semibold truncate',
                           send.decryptedName || send.name
@@ -111,14 +111,20 @@ export default function DashboardSendsTable({
                           {send.decryptedName || send.name || t('dashboard.unnamedSend')}
                         </span>
                       </div>
-                      <div className="text-xs text-gray-400 dark:text-gray-500 mt-0.5 truncate max-w-[240px]">
+                      <div className="text-xs text-gray-400 dark:text-gray-500 mt-0.5 truncate max-w-[140px] sm:max-w-[240px]">
                         {send.file
                           ? <span>{send.decryptedFilenames?.[send.file.filename] || send.file.filename}</span>
                           : t('dashboard.noFiles')}
                       </div>
+                      <div className="sm:hidden mt-1.5 flex items-center gap-2">
+                        <StatusBadge status={isActive ? 'active' : send.revoked ? 'revoked' : isExpired ? 'expired' : 'exhausted'} />
+                        {send.passwordProtected && (
+                          <Shield className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" aria-label={t('upload.form.passwordProtect')} />
+                        )}
+                      </div>
                     </td>
 
-                    <td className="px-6 py-4">
+                    <td className="px-3 sm:px-6 py-4 hidden sm:table-cell">
                       <div className="flex items-center gap-2">
                         <StatusBadge status={isActive ? 'active' : send.revoked ? 'revoked' : isExpired ? 'expired' : 'exhausted'} />
                         {send.passwordProtected && (
@@ -132,14 +138,14 @@ export default function DashboardSendsTable({
                       </div>
                     </td>
 
-                    <td className="px-6 py-4 hidden sm:table-cell">
+                    <td className="px-3 sm:px-6 py-4 hidden sm:table-cell">
                       <span className="text-sm text-gray-600 dark:text-gray-400">
                         <span className="font-semibold text-gray-900 dark:text-gray-100">{send.downloadCount}</span>
                         <span className="text-gray-400 dark:text-gray-500"> / {send.maxDownloads}</span>
                       </span>
                     </td>
 
-                    <td className="px-6 py-4 hidden lg:table-cell">
+                    <td className="px-3 sm:px-6 py-4 hidden lg:table-cell">
                       <span className={cn('text-sm font-medium', expiry.expired ? 'text-gray-300 dark:text-gray-600' : 'text-gray-600 dark:text-gray-400')}>
                         {expiry.date}
                       </span>
@@ -150,21 +156,23 @@ export default function DashboardSendsTable({
                       )}
                     </td>
 
-                    <td className="px-6 py-4">
-                      <div className="flex items-center justify-end gap-2">
+                    <td className="px-3 sm:px-6 py-4">
+                      <div className="flex items-center justify-end gap-1 sm:gap-2">
                         <button
                           onClick={() => onCopyLink(send)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors"
+                          aria-label={t('dashboard.copyLink')}
+                          className="flex items-center justify-center gap-1.5 min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-white bg-primary hover:bg-primary/90 rounded-lg transition-colors"
                         >
                           {copiedSendId === send.id ? (
-                            <><Check className="w-3.5 h-3.5" />{t('common.copied')}</>
+                            <><Check className="w-3.5 h-3.5" /><span className="hidden sm:inline">{t('common.copied')}</span></>
                           ) : (
-                            <><Copy className="w-3.5 h-3.5" />{t('dashboard.copyLink')}</>
+                            <><Copy className="w-3.5 h-3.5" /><span className="hidden sm:inline">{t('dashboard.copyLink')}</span></>
                           )}
                         </button>
                         <button
                           onClick={() => onDeleteClick(send.id)}
-                          className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                          aria-label={t('common.delete')}
+                          className="p-2.5 sm:p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                           title={t('common.delete')}
                         >
                           <Trash2 className="w-4 h-4" />

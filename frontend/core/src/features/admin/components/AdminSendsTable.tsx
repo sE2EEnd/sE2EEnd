@@ -19,7 +19,7 @@ import { DELETED_PAGE_SIZE } from '../hooks/useAdminDeletedSends';
 
 function Th({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <th className={cn('px-6 py-4 text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider', className)}>
+    <th className={cn('px-3 sm:px-6 py-4 text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider', className)}>
       {children}
     </th>
   );
@@ -39,8 +39,8 @@ function DateCell({ iso }: { iso?: string | null }) {
 function OwnerCell({ name, email, unknown }: { name?: string | null; email?: string | null; unknown: string }) {
   return (
     <>
-      <div className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate max-w-[180px]">{name || email || unknown}</div>
-      {name && email && <div className="text-xs text-gray-400 dark:text-gray-500 truncate max-w-[180px]">{email}</div>}
+      <div className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate max-w-[140px] sm:max-w-[180px]">{name || email || unknown}</div>
+      {name && email && <div className="text-xs text-gray-400 dark:text-gray-500 truncate max-w-[140px] sm:max-w-[180px]">{email}</div>}
     </>
   );
 }
@@ -155,10 +155,10 @@ export default function AdminSendsTable({
                       </Tooltip>
                     </div>
                   </Th>
-                  <Th>{t('admin.table.owner')}</Th>
-                  <Th>{t('admin.table.status')}</Th>
-                  <Th>{t('admin.table.created')}</Th>
-                  <Th>{t('admin.table.expires')}</Th>
+                  <Th className="hidden 2xl:table-cell">{t('admin.table.owner')}</Th>
+                  <Th className="hidden sm:table-cell">{t('admin.table.status')}</Th>
+                  <Th className="hidden 2xl:table-cell">{t('admin.table.created')}</Th>
+                  <Th className="hidden 2xl:table-cell">{t('admin.table.expires')}</Th>
                   <Th className="text-right">{t('admin.table.actions')}</Th>
                 </tr>
               </thead>
@@ -176,12 +176,12 @@ export default function AdminSendsTable({
                     const isActive = !send.revoked && !isExpired && !isExhausted;
                     return (
                       <tr key={send.id} className="group hover:bg-gray-50/50 dark:hover:bg-gray-700/50 transition-colors">
-                        <td className="px-6 py-5">
+                        <td className="px-3 sm:px-6 py-5">
                           <div className="flex items-center gap-4">
-                            <div className="p-2.5 bg-gray-50 dark:bg-gray-700 rounded-xl text-gray-400 dark:text-gray-500 group-hover:text-primary group-hover:bg-primary/10 transition-colors">
+                            <div className="hidden sm:block p-2.5 bg-gray-50 dark:bg-gray-700 rounded-xl text-gray-400 dark:text-gray-500 group-hover:text-primary group-hover:bg-primary/10 transition-colors">
                               <Database className="w-5 h-5" />
                             </div>
-                            <div className="max-w-[240px]">
+                            <div className="max-w-[160px] sm:max-w-[240px]">
                               <div className="text-sm font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2 min-w-0">
                                 {decryptedNames[send.id] || send.name
                                   ? <span className="truncate">{decryptedNames[send.id] || send.name}</span>
@@ -191,23 +191,34 @@ export default function AdminSendsTable({
                               <div className="text-xs text-gray-400 dark:text-gray-500 mt-0.5 truncate">
                                 {send.file ? `1 ${t('common.file')}` : `0 ${t('common.file')}`} • {send.accessId}
                               </div>
+                              <div className="2xl:hidden mt-1 text-xs text-gray-500 dark:text-gray-400 truncate">
+                                {send.ownerName || send.ownerEmail || t('admin.table.unknown')}
+                              </div>
+                              <div className="2xl:hidden mt-0.5 text-xs text-gray-400 dark:text-gray-500">
+                                {t('admin.table.created')}: {new Date(send.createdAt).toLocaleDateString()}
+                                {' · '}
+                                {t('admin.table.expires')}: {send.expiresAt ? new Date(send.expiresAt).toLocaleDateString() : t('admin.table.never')}
+                              </div>
+                              <div className="sm:hidden mt-1.5">
+                                <StatusBadge status={isActive ? 'active' : send.revoked ? 'revoked' : isExpired ? 'expired' : 'exhausted'} />
+                              </div>
                             </div>
                           </div>
                         </td>
-                        <td className="px-6 py-5">
+                        <td className="hidden 2xl:table-cell px-3 sm:px-6 py-5">
                           <OwnerCell name={send.ownerName} email={send.ownerEmail} unknown={t('admin.table.unknown')} />
                         </td>
-                        <td className="px-6 py-5">
+                        <td className="hidden sm:table-cell px-3 sm:px-6 py-5">
                           <StatusBadge status={isActive ? 'active' : send.revoked ? 'revoked' : isExpired ? 'expired' : 'exhausted'} />
                         </td>
-                        <td className="px-6 py-5"><DateCell iso={send.createdAt} /></td>
-                        <td className="px-6 py-5">
+                        <td className="hidden 2xl:table-cell px-3 sm:px-6 py-5"><DateCell iso={send.createdAt} /></td>
+                        <td className="hidden 2xl:table-cell px-3 sm:px-6 py-5">
                           {send.expiresAt
                             ? <DateCell iso={send.expiresAt} />
                             : <span className="text-sm text-gray-400 dark:text-gray-500">{t('admin.table.never')}</span>
                           }
                         </td>
-                        <td className="px-6 py-5 text-right">
+                        <td className="px-3 sm:px-6 py-5 text-right">
                           <div className="flex items-center justify-end gap-2">
                             {!send.revoked && isActive && (
                               <button
@@ -255,10 +266,10 @@ export default function AdminSendsTable({
               <thead>
                 <tr className="border-b border-gray-50 dark:border-gray-700">
                   <Th>{t('admin.table.owner')}</Th>
-                  <Th>{t('admin.history.reason')}</Th>
-                  <Th>{t('admin.history.createdAt')}</Th>
+                  <Th className="hidden sm:table-cell">{t('admin.history.reason')}</Th>
+                  <Th className="hidden md:table-cell">{t('admin.history.createdAt')}</Th>
                   <Th>{t('admin.history.deletedAt')}</Th>
-                  <Th>{t('admin.history.size')}</Th>
+                  <Th className="whitespace-nowrap">{t('admin.history.size')}</Th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50 dark:divide-gray-700">
@@ -269,18 +280,24 @@ export default function AdminSendsTable({
                 ) : (
                   deletedSends.map((d) => (
                     <tr key={d.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-700/50 transition-colors">
-                      <td className="px-6 py-4">
+                      <td className="px-3 sm:px-6 py-4">
                         <OwnerCell name={d.ownerName} email={d.ownerEmail} unknown={t('admin.table.unknown')} />
+                        <div className="sm:hidden mt-1.5">
+                          <StatusBadge
+                            status={deleteReasonToStatus(d.deleteReason)}
+                            label={t(`admin.history.reasons.${d.deleteReason.toLowerCase()}`)}
+                          />
+                        </div>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="hidden sm:table-cell px-3 sm:px-6 py-4">
                         <StatusBadge
                           status={deleteReasonToStatus(d.deleteReason)}
                           label={t(`admin.history.reasons.${d.deleteReason.toLowerCase()}`)}
                         />
                       </td>
-                      <td className="px-6 py-4"><DateCell iso={d.sendCreatedAt} /></td>
-                      <td className="px-6 py-4"><DateCell iso={d.deletedAt} /></td>
-                      <td className="px-6 py-4 text-sm text-gray-600 dark:text-gray-400 font-semibold">{formatBytes(d.totalSizeBytes)}</td>
+                      <td className="hidden md:table-cell px-3 sm:px-6 py-4"><DateCell iso={d.sendCreatedAt} /></td>
+                      <td className="px-3 sm:px-6 py-4"><DateCell iso={d.deletedAt} /></td>
+                      <td className="px-3 sm:px-6 py-4 text-sm text-gray-600 dark:text-gray-400 font-semibold">{formatBytes(d.totalSizeBytes)}</td>
                     </tr>
                   ))
                 )}

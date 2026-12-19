@@ -38,8 +38,8 @@ export default function StorageMetrics({ stats, storageMetrics, cleanupRunning, 
       </Card>
 
       {/* Storage card */}
-      <Card className="lg:col-span-2 p-8 hover:shadow-md transition-all">
-        <div className="flex flex-col md:flex-row items-center gap-10">
+      <Card className="lg:col-span-2 p-5 sm:p-8 hover:shadow-md transition-all">
+        <div className="flex flex-col md:flex-row items-center gap-6 md:gap-10">
           {/* Donut chart */}
           <div className="relative w-36 h-36 flex-shrink-0">
             <svg className="w-full h-full transform -rotate-90">
@@ -61,7 +61,7 @@ export default function StorageMetrics({ stats, storageMetrics, cleanupRunning, 
           </div>
 
           <div className="flex-1 w-full space-y-6">
-            <div className="flex justify-between items-start">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
               <div>
                 <h3 className="text-sm font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">{t('admin.storage.capacity')}</h3>
                 <p className="text-4xl font-semibold text-gray-900 dark:text-gray-100 mt-1">
@@ -72,7 +72,7 @@ export default function StorageMetrics({ stats, storageMetrics, cleanupRunning, 
               <button
                 onClick={onCleanupRequest}
                 disabled={cleanupRunning}
-                className="flex items-center gap-2 px-4 py-2 bg-red-50 text-red-600 rounded-xl hover:bg-red-100 transition-all font-bold text-xs uppercase tracking-widest disabled:opacity-50"
+                className="flex shrink-0 items-center gap-2 px-4 py-2 self-start bg-red-50 text-red-600 rounded-xl hover:bg-red-100 transition-all font-bold text-xs uppercase tracking-widest disabled:opacity-50"
               >
                 {cleanupRunning ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Trash className="w-4 h-4" />}
                 {t('admin.storage.runCleanup')}

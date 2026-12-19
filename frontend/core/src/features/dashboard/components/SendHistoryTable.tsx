@@ -64,12 +64,12 @@ export default function SendHistoryTable({ reloadToken }: SendHistoryTableProps)
 
   return (
     <Card className="overflow-hidden">
-      <div className="px-6 py-5 border-b border-gray-50 dark:border-gray-700 flex items-center justify-between gap-4">
+      <div className="px-4 sm:px-6 py-5 border-b border-gray-50 dark:border-gray-700 flex items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">{t('dashboard.history.title')}</h2>
           <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{t('dashboard.history.subtitle')}</p>
         </div>
-        <div className="w-48" aria-label={t('dashboard.history.statusFilter')}>
+        <div className="w-36 sm:w-48 shrink-0" aria-label={t('dashboard.history.statusFilter')}>
           <Select value={filter} onValueChange={(v) => { setFilter(v as StatusFilter); setCurrentPage(0); }}>
             <SelectTrigger>
               <SelectValue />
@@ -97,10 +97,10 @@ export default function SendHistoryTable({ reloadToken }: SendHistoryTableProps)
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-50 dark:border-gray-700">
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">{t('dashboard.sendName')}</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">{t('dashboard.status')}</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider hidden sm:table-cell">{t('dashboard.downloads')}</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">{t('dashboard.history.endedOn')}</th>
+                <th className="px-3 sm:px-6 py-4 text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">{t('dashboard.sendName')}</th>
+                <th className="px-3 sm:px-6 py-4 text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider hidden sm:table-cell">{t('dashboard.status')}</th>
+                <th className="px-3 sm:px-6 py-4 text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider hidden sm:table-cell">{t('dashboard.downloads')}</th>
+                <th className="px-3 sm:px-6 py-4 text-left text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">{t('dashboard.history.endedOn')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50 dark:divide-gray-700">
@@ -108,21 +108,24 @@ export default function SendHistoryTable({ reloadToken }: SendHistoryTableProps)
                 const ended = new Date(entry.endedAt);
                 return (
                   <tr key={entry.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-700/50 transition-colors">
-                    <td className="px-6 py-4">
-                      <span className="block text-sm font-semibold truncate max-w-[240px] text-gray-900 dark:text-gray-100">
+                    <td className="px-3 sm:px-6 py-4">
+                      <span className="block text-sm font-semibold truncate max-w-[110px] sm:max-w-[240px] text-gray-900 dark:text-gray-100">
                         {names[entry.id] ?? t('dashboard.unnamedSend')}
                       </span>
+                      <div className="sm:hidden mt-1.5">
+                        <StatusBadge status={deleteReasonToStatus(entry.status)} />
+                      </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-3 sm:px-6 py-4 hidden sm:table-cell">
                       <StatusBadge status={deleteReasonToStatus(entry.status)} />
                     </td>
-                    <td className="px-6 py-4 hidden sm:table-cell">
+                    <td className="px-3 sm:px-6 py-4 hidden sm:table-cell">
                       <span className="text-sm text-gray-600 dark:text-gray-400">
                         <span className="font-semibold text-gray-900 dark:text-gray-100">{entry.downloadCount ?? '–'}</span>
                         {entry.maxDownloads != null && <span className="text-gray-400 dark:text-gray-500"> / {entry.maxDownloads}</span>}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-3 sm:px-6 py-4">
                       <span className="text-sm font-medium text-gray-600 dark:text-gray-400">{ended.toLocaleDateString()}</span>
                       <span className="block text-xs text-gray-400 dark:text-gray-500">
                         {ended.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
