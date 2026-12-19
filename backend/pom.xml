@@ -37,7 +37,7 @@
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<springdoc.version>3.3.0</springdoc.version>
 		<!-- Security overrides of Spring Boot managed versions (Snyk) -->
-		<aws.sdk.version>2.55.3</aws.sdk.version>
+		<aws.sdk.version>2.61.4</aws.sdk.version>
 		<flyway.version>13.5.0</flyway.version>
 		<jackson-bom.version>3.1.10</jackson-bom.version>
 	</properties>
