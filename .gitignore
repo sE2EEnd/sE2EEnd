@@ -13,7 +13,6 @@ Thumbs.db
 # Backend (Java/Maven)
 backend/target/
 backend/*.log
-backend/.mvn/
 
 uploads/
 
